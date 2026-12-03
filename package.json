@@ -1,0 +1,21 @@
+{
+  "name": "dr-x",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dr. X: read-only architect-advisor MCP server (Streamable HTTP)",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/main.js",
+    "test": "npm run build && node --test \"dist/tests/*.test.js\""
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}
