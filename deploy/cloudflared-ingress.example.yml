@@ -1,0 +1,10 @@
+# Template: merge the ingress rule into your existing cloudflared config. Placeholders only.
+tunnel: <TUNNEL_ID>
+credentials-file: <PATH_TO_TUNNEL_CREDENTIALS_JSON>
+
+ingress:
+  - hostname: <DRX_HOSTNAME>          # dedicated hostname, e.g. drx.<YOUR_DOMAIN>
+    path: ^/mcp/[A-Za-z0-9_-]+$        # only the MCP path is forwarded; everything else falls through
+    service: http://127.0.0.1:8787
+  # Catch-all is mandatory and must be last. Unmatched requests get 404 at the edge.
+  - service: http_status:404

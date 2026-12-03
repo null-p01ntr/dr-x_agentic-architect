@@ -1,0 +1,35 @@
+# Template: replace <PLACEHOLDERS>, install to /etc/systemd/system/dr-x.service
+[Unit]
+Description=Dr. X architect-advisor MCP server (read-only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=<SERVICE_USER>
+Group=<SERVICE_USER>
+WorkingDirectory=<INSTALL_DIR>
+EnvironmentFile=<INSTALL_DIR>/.env
+ExecStart=<NODE_BINARY> <INSTALL_DIR>/dist/src/main.js
+Restart=on-failure
+RestartSec=3
+
+# Hardening: the app only reads files and listens on loopback
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+CapabilityBoundingSet=
+ReadOnlyPaths=<INSTALL_DIR>
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target
