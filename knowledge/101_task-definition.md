@@ -33,6 +33,9 @@ Break every request into these parts. Ask the user for anything missing.
 - Success criteria: the metrics, the target numbers, and the baseline today. These become the goal and guards in `303_upgrade-testing`.
 - Cost of failure: what a wrong output costs. This sets the risk level for guardrails (`206_project-guardrails`) and test depth (`303_upgrade-testing`).
 - Constraints: cost, time, data rules, provider, tools, deadlines (`104_service-levels-cost-time-quality`).
+- Requirements, split in two:
+  - Functional: what the system must do (extract these fields, classify into these categories, draft a reply for a person to edit).
+  - Non-functional: how well it must do it (latency such as p95 under 800 ms at the expected volume, throughput, availability, cost, security). These become service-level targets in `104_service-levels-cost-time-quality`.
 - Data: what the system needs to know, how much, and how often it changes.
 - Starting examples: a few real inputs with the expected outputs. These start the golden set (see `303_upgrade-testing`).
 
@@ -48,10 +51,15 @@ After the task is defined, use this table. Read all files that apply.
 | Searches a knowledge base | `202_rag-decisions` |
 | Repeats large context or runs offline in bulk | `204_cache-and-batch-logic` |
 | Sets up the repo | `205_folder-organization` |
+| Sets up or rolls out Claude Code (settings, permissions, MCP servers) | `207_claude-code-setup` |
 | Handles risk, input or output limits | `206_project-guardrails` |
 | Handles users, tokens or personal data | `301_security-and-authentication` |
 | Goes live | `302_post-production-monitoring` |
 | Changes after launch (model, prompt, upgrade) | `303_upgrade-testing`, `304_optimization` |
+| Makes or supports decisions about people, or decides how much to automate | `401_responsible-ai` |
+| Must present, record or align a decision with stakeholders | `402_stakeholder-communication` |
+| Needs a risk assessment or a regulatory check, or shares Skills or procedures across teams | `403_risk-and-compliance` |
+| Must show or report business value | `404_business-value` |
 
 ## Decision criteria
 - Existing mode: user refers to a repo/path/codebase, or says optimize, manage, fix, extend, upgrade.

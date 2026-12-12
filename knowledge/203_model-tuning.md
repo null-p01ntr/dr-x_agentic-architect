@@ -40,6 +40,11 @@ Change one step at a time. Test after each (see `303_upgrade-testing`). Move to 
 - The model seems unable: tune effort first, then the tier (steps 4-5).
 - You need lower token use for cost or time: shorten the prompt, drop low-value examples, use caching (see `204_cache-and-batch-logic`).
 - Add an example only if it fixes a failure seen in the eval. Remove examples that no longer help.
+- Closed-set classification with the categories and their descriptions in the prompt: zero-shot is the right start.
+- Extraction with a fixed output format: a few examples that use the exact field names anchor the format.
+- Step-by-step reasoning is not a default. Use it for multi-step reasoning, logic and arithmetic. On simple tasks (short conversions, standard classification) it only adds tokens and latency.
+- Leading or loaded wording pushes the answer toward one side. Ask for an even-handed comparison against stated criteria instead.
+- A prompt validated on one model version is not validated on the next. Re-run the eval whenever the model or its version changes (see `303_upgrade-testing`).
 - Move up a step only with eval evidence. Move down a step when the eval shows no loss.
 - For `CLAUDE.md`: if a line would be equally true for any project, remove it.
 
@@ -59,6 +64,9 @@ Runtime prompts for the project's model are separate from `CLAUDE.md`. They are 
 - Staying on zero-shot while the model is still inconsistent.
 - Going straight to few-shot without testing zero-shot.
 - Bloating the prompt with unneeded, low-probability examples.
+- Step-by-step reasoning turned on for every task, whatever its complexity.
+- Leading questions in prompts or judge rubrics.
+- Assuming a prompt still works after a model version change, without re-running the eval.
 - Fine-tuning to add facts.
 - Changing the tier before trying prompting and effort.
 - Tier-selection mistakes: see `103_model-tier-selection`.

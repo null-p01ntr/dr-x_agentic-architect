@@ -78,6 +78,13 @@ Changes at the front cost the most. Tool changes reset everything. (Rows simplif
 - A batch request is one shot. No tool loop in the middle.
 - Each result is one of: succeeded, errored, canceled, expired.
 
+### Retrieved content that repeats
+- When many requests retrieve the same documents (a hot set), caching them cuts cost without changing what the model sees. Retrieving fewer chunks also cuts cost, but it changes the input and can drop needed evidence (see `304_optimization`).
+- Put the hot set in the cached part of the prompt: after the instructions, in a fixed order, with the marker after it. Chunks that only one request needs go after the marker.
+- The hot set must stay byte-identical between requests and be above the minimum size. Rebuild it on a schedule, not per request, because every change to it is a new cache write.
+- Check it with cache reads in `usage`, and check that answers still cite the same sources (`202_rag-decisions`).
+- Caching retrieval results in your own app saves the search step, not model tokens. It does not replace prompt caching of the documents.
+
 ### Response and semantic caching (your own cache, outside the API)
 - Response cache: store the full answer for an exact repeated input. Safe only when the answer does not depend on time, user or changing data.
 - Semantic cache: reuse an answer for a similar question. Risky. A wrong match returns a wrong answer with full confidence. Use it only for low-risk, non-personal questions, with a strict similarity limit, and check hit quality (see 303).
@@ -87,6 +94,7 @@ Changes at the front cost the most. Tool changes reset everything. (Rows simplif
 ## Decision criteria
 - Same large, stable context sent many times in a short period: use prompt caching. Always, if the prefix is above the minimum size.
 - Prefix changes at the start every time: do not cache. You would only pay the write premium.
+- The same retrieved documents show up in many requests: cache them as a hot set before cutting the number of chunks.
 - Nobody waits for the answer (evals, backfills, bulk summaries, overnight jobs, scheduled reports): use batch.
 - A user or live system waits: never use batch. Use the normal API, plus caching.
 - Both fit (large shared context, no one waiting): batch plus caching, with the 1-hour TTL.
@@ -123,7 +131,8 @@ Failure and retry handling for batches:
 
 ## Interactions
 - Service levels (104): caching and batch are the main cost levers. Batch fits the "no time pressure" level. Caching fits the "fast and cheap" level.
-- RAG (202): the long-context route relies on caching. Changing documents breaks the cache.
+- RAG (202): the long-context route relies on caching. Changing documents breaks the cache. Retrieved documents that repeat across requests can be cached as a hot set.
+- Optimization (304): caching comes first in the cost order because it keeps the model's input the same.
 - Tools (201): tools are the first thing in the prefix. A stable tool list is a cache requirement.
 - Guardrails (206): keep instructions and untrusted data separate. This also helps caching, because stable instructions go first and the changing data goes last.
 - Monitoring (302): track cache read and write tokens, cache hit rate, and batch failure rate.

@@ -1,5 +1,5 @@
 ## Checklist: operations (runtime only)
-Read: `302_post-production-monitoring`, `303_upgrade-testing`, `304_optimization`, `104_service-levels-cost-time-quality`, `204_cache-and-batch-logic`, `206_project-guardrails`.
+Read: `302_post-production-monitoring`, `303_upgrade-testing`, `304_optimization`, `104_service-levels-cost-time-quality`, `204_cache-and-batch-logic`, `206_project-guardrails`, `404_business-value`.
 
 | Id | Inspect | Passes when | Topic |
 |---|---|---|---|
@@ -13,5 +13,5 @@ Read: `302_post-production-monitoring`, `303_upgrade-testing`, `304_optimization
 | OPS-8 | Baseline and goal | Frozen baseline, a one-sentence goal with a number, target metric, guards with limits, and a stop rule are written down | 303 |
 | OPS-9 | Graders | Code grading wherever a rule can decide; model judges use a different model than the one graded, human-graded examples, a "cannot determine" option, human review of those and a sample of rejections, and measured agreement with human labels; pinned model IDs | 303 |
 | OPS-10 | Change process | One change at a time, same set and grader for old and new; offline, then shadow, then split or canary by risk; rollback ready | 303 |
-| OPS-11 | Optimization record | Levers applied in order (caching and batch, input tokens, output tokens, loop hygiene, then effort, tier, fine-tuning); each change recorded with its measured effect; re-optimization triggers set (new model, price change, traffic change, quarterly) | 304 |
+| OPS-11 | Optimization record | Levers applied in order (caching and batch, including repeated retrieved content; then input tokens, output tokens, loop hygiene; then effort, tier, fine-tuning); when quality must stay unchanged, repeated fixed blocks are cached, not cut; each change recorded with its measured effect; re-optimization triggers set (new model, price change, traffic change, quarterly) | 304 |
 | OPS-12 | Reliability | Retries only for errors that can succeed, with backoff, jitter and a cap; timeouts on every call; requests safe to repeat; a tested fallback; a circuit breaker with an alert | 304 |

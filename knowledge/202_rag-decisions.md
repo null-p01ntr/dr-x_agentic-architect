@@ -17,7 +17,16 @@ Provider note: the Contextual Retrieval figures and the Citations API come from 
   2. Rerank: a reranker model (cross-encoder) scores each candidate against the query. Slower and more accurate.
   3. Keep the top 20 chunks by default. Fewer if they are long. Tune with evaluation.
 - Add context to each chunk before indexing (Contextual Retrieval). Have a model write 1-2 sentences that place the chunk in its source document. Prepend them before embedding and before BM25. Anthropic's tests cut failed retrievals by about 35% (embeddings alone), 49% (with BM25), and 67% (with reranking).
-- Chunk by structure first (headings, sections, functions). Then cap by size. Each chunk must make sense alone.
+- Chunk by structure first (headings, sections, functions). Then cap by size. Each chunk must make sense alone. Match the method to the corpus:
+
+| Corpus | Chunking |
+|---|---|
+| Long structured documents (contracts, reports, manuals) | Hierarchical chunks that follow the sections, or semantic chunks along clause and paragraph boundaries |
+| Short records of mixed kinds (tickets, rows, entries) | One record per chunk. Fixed size with overlap only for short records of similar length |
+| Code or hierarchical specs | Function or section level, following the code or spec tree (for example the syntax tree), so nesting stays intact |
+
+- Structured data with a schema and indexes (a relational store): query it with filters and aggregates (SQL or an API). Do not embed it for vector search. Filter-and-aggregate questions need exact queries, not similarity.
+- Retrieval always depends on the query. Random sampling of the store is never a retrieval strategy.
 - Use the Citations API or search-result content blocks so answers point back to their sources.
 - Tell the model to say "not found" when the retrieved chunks do not answer the question.
 - Evaluate retrieval and generation separately.

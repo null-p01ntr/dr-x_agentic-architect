@@ -1,5 +1,5 @@
 ## Checklist: safety (runtime only)
-Read: `206_project-guardrails`, `301_security-and-authentication`, `102_agentic-or-workflow`, `202_rag-decisions`, `204_cache-and-batch-logic`.
+Read: `206_project-guardrails`, `301_security-and-authentication`, `102_agentic-or-workflow`, `202_rag-decisions`, `204_cache-and-batch-logic`, `401_responsible-ai`, `403_risk-and-compliance`.
 
 | Id | Inspect | Passes when | Topic |
 |---|---|---|---|

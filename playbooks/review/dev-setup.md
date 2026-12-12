@@ -1,5 +1,5 @@
 ## Checklist: dev-setup (always applies)
-Read: `203_model-tuning`, `205_folder-organization`, `201_tool-usage`, `301_security-and-authentication`, `303_upgrade-testing`.
+Read: `203_model-tuning`, `205_folder-organization`, `201_tool-usage`, `301_security-and-authentication`, `303_upgrade-testing`, `207_claude-code-setup`.
 
 | Id | Inspect | Passes when | Topic |
 |---|---|---|---|

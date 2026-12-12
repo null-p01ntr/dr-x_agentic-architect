@@ -30,11 +30,11 @@ Apply in this order:
 If the user states a different priority, follow the user and write it down.
 
 ## Decision criteria
-- To lower cost, in this order:
-  1. Reduce tokens per request (shorter prompts, fewer retrieved chunks, shorter outputs).
-  2. Use prompt caching when a large, stable context repeats in a short period (reads cost about a tenth of normal input, for Claude). It breaks if the start of the prompt changes.
-  3. Use batch for work with no time pressure (50% off, for Claude). Batch and caching discounts stack.
-  4. Lower the effort, or use a lower tier (see `103_model-tier-selection` and `203_model-tuning`).
+- To lower cost, follow the lever order in `304_optimization`. In short:
+  1. Same input, lower price. Use prompt caching when a large, stable context repeats in a short period (reads cost about a tenth of normal input, for Claude), including retrieved documents that many requests share. It breaks if the start of the prompt changes. Use batch for work with no time pressure (50% off, for Claude). Batch and caching discounts stack.
+  2. Fewer tokens per request (shorter prompts, fewer retrieved chunks, shorter outputs). These change what the model sees, so check quality with the eval.
+  3. Lower the effort, or use a lower tier (see `103_model-tier-selection` and `203_model-tuning`).
+  - When quality must stay unchanged, step 1 comes first. A large fixed block is cached, not cut.
   - Rules, lifetimes, minimum sizes and limits: `204_cache-and-batch-logic`. Other providers have different discounts, so check theirs.
 - For time, find which delay hurts:
   - Time to first token: how long until anything appears. Matters for interactive use.

@@ -94,6 +94,19 @@ Human grading:
   - Spot-check a sample of results.
   - Judge subjective or high-risk output.
 
+### Test types
+Each type covers a different risk. Pick them by the risks the system carries:
+
+| Type | What it covers |
+|---|---|
+| Unit | One component's logic in isolation (prompt template rendering, parsers, tool input validation) |
+| Integration (end to end) | Correctness across components: data passing between retrieval, model, tools and output handling. Failures often sit at the boundaries, even when each part works alone |
+| Adversarial | Safety under attack: prompt injection, malformed and oversized inputs, attempts to leak data or misuse tools. These are the cases that must be blocked (see `206_project-guardrails`) |
+| Regression | Behavior unchanged against known-good outputs: the golden set against the frozen baseline |
+| Smoke | The core paths still work after each deployment |
+
+- A system that handles sensitive data, or that users reach directly, needs integration and adversarial tests as a priority. Unit, regression and smoke tests alone cover neither attacks nor cross-component failures.
+
 ### Test stages
 Order of tests, from safest to riskiest:
 1. Offline eval test: a test run without users. Fast, cheap and repeatable. Run both versions on the golden set. Always start here. No one waits for the result, so use batch (50% off) and cache the shared rubric, judge examples and source documents (see `204_cache-and-batch-logic`). Do not use batch for live splits or canaries.

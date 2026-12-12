@@ -19,20 +19,25 @@ Edit, commit, restart to publish changes. Nothing is written back.
 ## Files
 | Group | File | Topic |
 |---|---|---|
-| 1xx Decide | `101_task-definition` | Classify and decompose the task, route it |
+| 1xx Analysis | `101_task-definition` | Classify and decompose the task, route it |
 | | `102_agentic-or-workflow` | Single call, workflow or agent; the approval gate |
 | | `103_model-tier-selection` | Choose a model tier |
 | | `104_service-levels-cost-time-quality` | Service levels, targets, what wins in a conflict |
-| 2xx Build | `201_tool-usage` | Tools, commands, subagents |
+| 2xx Implementation | `201_tool-usage` | Tools, commands, subagents |
 | | `202_rag-decisions` | RAG vs long context vs fine-tuning |
 | | `203_model-tuning` | `CLAUDE.md`, prompting, effort, escalation order |
 | | `204_cache-and-batch-logic` | Prompt caching and batch |
 | | `205_folder-organization` | Repo layout |
 | | `206_project-guardrails` | Guardrails, limits, approvals |
-| 3xx Operate | `301_security-and-authentication` | Auth, tokens, PII, logging |
+| | `207_claude-code-setup` | Claude Code settings scopes, MCP servers, setup diagnosis |
+| 3xx Post-deployment | `301_security-and-authentication` | Auth, tokens, PII, logging |
 | | `302_post-production-monitoring` | Monitoring, dashboards, alerts |
 | | `303_upgrade-testing` | Evals, grading, A/B tests, upgrade gates |
 | | `304_optimization` | Post-deploy optimization |
+| 4xx Governance | `401_responsible-ai` | Delegation and oversight, fairness, transparency, human review |
+| | `402_stakeholder-communication` | Decisions for each audience, ADR content, feedback, scope changes |
+| | `403_risk-and-compliance` | Risk assessment, regulatory checks, governing shared Skills |
+| | `404_business-value` | Value pillars, classifying results, measuring value |
 
 ## Conventions
 
@@ -52,4 +57,4 @@ Files are named `NNN_short-slug.md`. The first digit is the group.
 
 ### Decision records (ADRs)
 Name files `NNNN-short-slug.md` (zero-padded sequence), e.g. `decisions/0001-<slug>.md`.
-Suggested sections: Status, Context, Decision, Consequences, Applies when.
+Suggested sections: Status, Owner, Context, Decision, Alternatives considered (with the criteria used), Consequences (with trade-offs accepted), Applies when (with a revisit condition or review date).

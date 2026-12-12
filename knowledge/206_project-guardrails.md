@@ -31,7 +31,15 @@ Making any change to the project, or analyzing it for safety, security and priva
 - When a limit is hit, stop cleanly, report what was done, and alert (see `302_post-production-monitoring`). Do not continue silently.
 
 ### Approvals
-- These actions always need a human approval before they run: delete or overwrite data, send messages outside the system, spend money, change permissions or credentials, deploy, and anything outside the granted scope.
+- These actions need a human approval before they run, by default: delete or overwrite data, send messages outside the system, spend money, change permissions or credentials, deploy, and anything outside the granted scope.
+- Risk-based exception: a high-volume decision of one of these types can run without approval of each action when all of these hold:
+  - The risk was assessed by type (financial, fraud, legal, customer, reputational), not by size alone, and the decision is low impact and easy to reverse (see `401_responsible-ai`).
+  - A hard limit in code bounds it (for example refunds under a set amount, with fraud checks).
+  - People review a sample, and clear criteria escalate the rest to a person.
+  - Every action is in the audit log.
+  - The exception is written down with an owner.
+- Never an exception: changes to permissions or credentials, deletes that cannot be undone, deploys, and anything outside the granted scope.
+- The exception covers only decisions the deployed system makes at runtime. Actions taken while building or changing the project always need the user's approval, one action at a time.
 - The approval shows what will happen, to what, and whether it can be undone.
 - An approval covers one action only.
 

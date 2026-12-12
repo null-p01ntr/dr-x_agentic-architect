@@ -18,7 +18,7 @@ This file covers two separate questions:
 - An agent costs more, runs slower, and is harder to predict. Pay that cost only for flexibility you need.
 - Common workflow patterns:
   - Prompt chaining: fixed sequence, each step feeds the next.
-  - Routing: classify the input, send it to the right path.
+  - Routing: classify the input, send it to the right path. Classify in code when the input already carries the category. A model classifier adds a call, with its latency and cost, to every request.
   - Parallelization: run independent steps at once, or run the same step several times and vote.
   - Orchestrator-workers: one model splits the task and hands pieces to workers.
   - Evaluator-optimizer: one model drafts, another critiques, repeat.
@@ -58,6 +58,7 @@ This file covers two separate questions:
 - Fixed workflow: the default for known, repeatable tasks.
 - Agent: only when the steps cannot be listed in advance and a wrong step can be undone or approved.
 - Multiple agents: only when the work splits into independent parts and the extra cost is worth it. Multi-agent systems use many times more tokens than a single agent. Do not start here.
+- One agent whose tools serve several distinct domains is such a split: give each domain its own focused agent with a small tool list. Split it instead of putting a router model in front of it (see `201_tool-usage`).
 - Workflow-vs-agent and RAG are separate choices. Either can use RAG, or none.
 
 ### Gate the build
@@ -102,5 +103,5 @@ Measure first. Compare the simple option and the complex one on the same test se
 ## Open questions / not yet decided
 None. Defaults used by this file:
 - Step cap: about three times the typical measured step count. Budget cap: about three times the cost-per-task target (see `206_project-guardrails` and `104_service-levels-cost-time-quality`).
-- Actions that always need human approval: delete or overwrite data, send messages outside the system, spend money, change permissions or credentials, deploy, anything outside the granted scope (see `206_project-guardrails`).
+- Actions that need human approval by default: delete or overwrite data, send messages outside the system, spend money, change permissions or credentials, deploy, anything outside the granted scope. `206_project-guardrails` defines the narrow risk-based exception for high-volume, low-impact, reversible decisions.
 - A multi-agent design is justified only when the parts are independent, one context cannot hold the work, and the eval shows a gain that is worth the extra cost.
