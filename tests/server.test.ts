@@ -59,19 +59,22 @@ test('INDEX.md takes priority and aliases resolve', async () => {
   } finally { await s.close(); }
 });
 
-test('titles: index, read header and project tools name topics by their # heading', async () => {
+test('titles: topics are served by name, ids and topic numbers never shown', async () => {
   const { loadPlaybooks } = await import('../src/playbooks.js');
   const { fixtureDir } = await import('./helpers.js');
-  const pb = loadPlaybooks(fixtureDir({ 'suggest.md': 'SUGGEST PROTOCOL' }));
-  const s = await startApp({ '203_model-tuning.md': '# Model tuning\n\nBODY' }, {}, pb);
+  const pb = loadPlaybooks(fixtureDir({ 'suggest.md': 'Read: `203_model-tuning`. Tuning (203) first, see 203. HTTP 2030 stays.' }));
+  const s = await startApp({ '203_model-tuning.md': '# Model tuning\n\nBODY, see `203_model-tuning` and 203' }, {}, pb);
   try {
     const b = await callTool(s.url, 'dr_x_brief', { task: 't' });
-    assert.match(b, /`203_model-tuning`: Model tuning/);
-    assert.match(b, /use its title, never the id/);
-    const r = await callTool(s.url, 'dr_x_read', { topics: ['203_model-tuning'] });
-    assert.match(r, /^# Topic: Model tuning \(id: 203_model-tuning\)\n\nBODY/);
+    assert.match(b, /^- Model tuning$/m);
+    assert.doesNotMatch(b, /203/);
+    for (const name of ['203_model-tuning', 'Model tuning', '"model tuning"']) {
+      const r = await callTool(s.url, 'dr_x_read', { topics: [name] });
+      assert.equal(r, '# Topic: Model tuning\n\nBODY, see "Model tuning" and "Model tuning"', name);
+    }
+    assert.match(await callTool(s.url, 'dr_x_read', { topics: ['nope'] }), /Valid topics: "Model tuning"/);
     const sg = await callTool(s.url, 'dr_x_suggest', { goal: 'g' });
-    assert.match(sg, /## Principle titles[\s\S]*`203_model-tuning`: Model tuning/);
+    assert.match(sg, /Read: "Model tuning"\. Tuning first, see "Model tuning"\. HTTP 2030 stays\./);
   } finally { await s.close(); }
 });
 

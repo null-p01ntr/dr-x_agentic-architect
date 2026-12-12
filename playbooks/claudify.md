@@ -5,7 +5,7 @@ Make a project Claude Code compatible: `CLAUDE.md`, ADRs and `docs/`, `.claude/`
 Modes: `existing` retrofits a repo and never overwrites. `new` is used right after the `dr_x_suggest` plan is approved; the layout is created directly. Steps tagged [existing] apply only to that mode.
 
 ## Rules
-- Read the topics named below with `dr_x_read` (full topic id): `205_folder-organization`, `203_model-tuning`, `201_tool-usage`, `301_security-and-authentication`, `102_agentic-or-workflow`, `303_upgrade-testing`.
+- Read the topics named below with `dr_x_read`: `205_folder-organization`, `203_model-tuning`, `201_tool-usage`, `301_security-and-authentication`, `102_agentic-or-workflow`, `303_upgrade-testing`.
 - Create only what will have real content. No empty placeholder files or folders. Every item has a stated reason.
 - Never invent a command, script or hook. Run it and see it work before writing it down.
 - Fetch a template with `dr_x_claudify` and its `templates` argument when you reach the step that needs it. Fetch only those.

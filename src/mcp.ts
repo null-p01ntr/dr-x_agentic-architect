@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 import type { Knowledge } from './knowledge.js';
-import { principleTitles, validTopicList } from './knowledge.js';
+import { validTopicList } from './knowledge.js';
 import { CALLERS, REVIEW_AREAS, callerRules, claudify, loadPlaybooks, review, suggest, type Caller, type Playbooks } from './playbooks.js';
 
 export const EMPTY_NOTICE =
@@ -18,8 +18,8 @@ export const BRIEF_DESCRIPTION =
 
 export const READ_DESCRIPTION =
   'Read the user\'s recorded Dr. X knowledge (architecture decisions, guardrails, tuning, testing and monitoring rules) ' +
-  'by topic id. Ids come from the dr_x_brief index or from the protocol of dr_x_suggest, dr_x_review or dr_x_claudify. ' +
-  'Up to 20 topics per call; ask for several at once. Unknown ids return the list of valid ones.';
+  'by topic name. Names come from the dr_x_brief index or from the protocol of dr_x_suggest, dr_x_review or dr_x_claudify. ' +
+  'Up to 20 topics per call; ask for several at once. Unknown names return the list of valid ones.';
 
 export const CALLER_DESCRIPTION =
   'Who is calling. "user" (default): a person\'s own session. "architect": an agent that delegates work to worker ' +
@@ -48,10 +48,10 @@ export function brief(persona: string, k: Knowledge, task?: string, pb?: Playboo
   parts.push(
     k.isEmpty() && !k.indexText?.trim()
       ? `## Knowledge index\n${EMPTY_NOTICE}`
-      : `## Knowledge index\nRead topics with dr_x_read by id. When you name a topic to the user, use its title, never the id.\n\n${k.renderIndex()}`,
+      : `## Knowledge index\nRead topics with dr_x_read by these names:\n\n${k.renderIndex()}`,
   );
   if (pb) parts.push(callerRules(pb, caller));
-  return parts.filter(Boolean).join('\n\n');
+  return k.humanize(parts.filter(Boolean).join('\n\n'));
 }
 
 export function read(k: Knowledge, topics: string[]): string {
@@ -65,7 +65,7 @@ export function read(k: Knowledge, topics: string[]): string {
     else if (!seen.has(t)) {
       seen.add(t);
       const body = t.content.trim().replace(/^#\s+.+\n+/, (h) => (h.trim() === `# ${t.title}` ? '' : h));
-      found.push(`# Topic: ${t.title === t.id ? t.id : `${t.title} (id: ${t.id})`}\n\n${body}`);
+      found.push(`# Topic: ${t.title}\n\n${k.humanize(body)}`);
     }
   }
   const out = [...found];
@@ -82,7 +82,6 @@ export function loadPersona(file: string): string {
 export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadPlaybooks()): McpServer {
   const server = new McpServer({ name: 'dr-x', version: '0.3.0' });
   const caller = z.enum(CALLERS).optional().describe(CALLER_DESCRIPTION);
-  const titles = principleTitles(k);
   const text = (s: string) => ({ content: [{ type: 'text' as const, text: s }] });
   const ro = { readOnlyHint: true, idempotentHint: true, destructiveHint: false, openWorldHint: false };
 
@@ -106,7 +105,7 @@ export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadP
       title: 'Dr. X read knowledge',
       description: READ_DESCRIPTION,
       inputSchema: z.object({
-        topics: z.array(z.string().max(300)).min(1).max(20).describe('Topic ids from the dr_x_brief index.'),
+        topics: z.array(z.string().max(300)).min(1).max(20).describe('Topic names from the dr_x_brief index or a Dr. X protocol.'),
       }),
       annotations: ro,
     },
@@ -124,7 +123,7 @@ export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadP
       }),
       annotations: ro,
     },
-    async ({ goal, caller }) => text(suggest(persona, pb, goal, caller, titles)),
+    async ({ goal, caller }) => text(k.humanize(suggest(persona, pb, goal, caller))),
   );
 
   server.registerTool(
@@ -143,7 +142,7 @@ export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadP
       }),
       annotations: ro,
     },
-    async ({ focus, areas, caller }) => text(review(persona, pb, areas, focus, caller, titles)),
+    async ({ focus, areas, caller }) => text(k.humanize(review(persona, pb, areas, focus, caller))),
   );
 
   server.registerTool(
@@ -159,7 +158,7 @@ export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadP
       }),
       annotations: ro,
     },
-    async ({ mode, findings, templates, caller }) => text(claudify(persona, pb, mode, findings, templates, caller, titles)),
+    async ({ mode, findings, templates, caller }) => text(k.humanize(claudify(persona, pb, mode, findings, templates, caller))),
   );
 
   server.registerPrompt(

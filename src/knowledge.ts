@@ -19,6 +19,8 @@ export interface Knowledge {
   isEmpty(): boolean;
   /** Index text for display: INDEX.md if present, otherwise generated from the files. */
   renderIndex(): string;
+  /** Rewrites topic ids (`203_model-tuning`) and bare topic numbers (203) to topic titles, for text shown to models and users. */
+  humanize(text: string): string;
 }
 
 const MAX_FILE_BYTES = 1_000_000;
@@ -40,6 +42,9 @@ export function loadKnowledge(dir: string): Knowledge {
     byId.set(t.id.toLowerCase(), t);
     byFile.set(t.file.toLowerCase(), t);
   }
+  // Titles are accepted as topic names too (after ids, so an id always wins).
+  for (const t of topics) if (!byId.has(t.title.toLowerCase())) byId.set(t.title.toLowerCase(), t);
+  const humanize = makeHumanizer(topics);
 
   let indexText: string | undefined;
   const indexPath = join(dir, 'INDEX.md');
@@ -60,14 +65,16 @@ export function loadKnowledge(dir: string): Knowledge {
     topics,
     indexText,
     find: (q) => {
-      const key = normalize(q).replace(/\.md$/i, '');
-      return byId.get(key) ?? byId.get(q.trim().toLowerCase());
+      const plain = q.trim().replace(/^["'`“”]+|["'`“”]+$/g, '');
+      const key = normalize(plain).replace(/\.md$/i, '');
+      return byId.get(key) ?? byId.get(plain.toLowerCase());
     },
     isEmpty: () => topics.length === 0,
     renderIndex: () => {
       if (indexText && indexText.trim()) return indexText.trim();
-      return topics.map((t) => `- \`${t.id}\`: ${t.title}${t.summary ? ' - ' + t.summary : ''}`).join('\n');
+      return topics.map((t) => `- ${t.title}${t.summary ? ' - ' + t.summary : ''}`).join('\n');
     },
+    humanize,
   };
 }
 
@@ -88,15 +95,32 @@ function walk(root: string, dir: string): string[] {
   return out.sort();
 }
 
-/** The id -> title list used to name principles to the user. Empty when there is no knowledge. */
-export function principleTitles(k: Knowledge): string {
-  if (k.isEmpty()) return '';
-  return (
-    '## Principle titles\nName a principle to the user by its title. Ids are only for dr_x_read.\n\n' +
-    k.topics.map((t) => `- \`${t.id}\`: ${t.title}`).join('\n')
-  );
+/**
+ * Knowledge files cross-reference each other as `NNN_slug` or by bare number ("Monitoring (302)", "see 303").
+ * The user cannot open the knowledge base, so served text names topics by title only:
+ * `303_upgrade-testing` and bare 303 become "Upgrade testing"; "Monitoring (302)" becomes "Monitoring".
+ * Bare numbers are rewritten only when they are the number of an existing NNN_ topic.
+ */
+function makeHumanizer(topics: Topic[]): (text: string) => string {
+  const byId = new Map<string, string>();
+  const byNum = new Map<string, string>();
+  for (const t of topics) {
+    byId.set(t.id, t.title);
+    const m = /^(\d{3})_/.exec(t.id);
+    if (m) byNum.set(m[1]!, t.title);
+  }
+  if (!byId.size) return (s) => s;
+  const nums = [...byNum.keys()].join('|');
+  const bare = nums ? new RegExp(`(?<![\\w.$%/-])(${nums})(?![\\w%/])`, 'g') : null;
+  const paren = nums ? new RegExp(` \\((${nums})\\)`, 'g') : null;
+  return (text) => {
+    let s = text.replace(/`(\d{3}_[a-z0-9-]+)`/g, (m, id: string) => (byId.has(id) ? `"${byId.get(id)}"` : m));
+    if (paren) s = s.replace(paren, '');
+    if (bare) s = s.replace(bare, (_m, n: string) => `"${byNum.get(n)}"`);
+    return s;
+  };
 }
 
 export function validTopicList(k: Knowledge): string {
-  return k.topics.map((t) => t.id).join(', ');
+  return k.topics.map((t) => (t.title === t.id ? t.id : `"${t.title}"`)).join(', ');
 }

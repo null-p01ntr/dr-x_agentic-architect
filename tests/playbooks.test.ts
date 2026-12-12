@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { loadKnowledge } from '../src/knowledge.js';
-import { loadPlaybooks, personaRules, REVIEW_AREAS } from '../src/playbooks.js';
+import { loadPlaybooks, personaRules, REVIEW_AREAS, suggest, review, claudify } from '../src/playbooks.js';
+import { brief, read } from '../src/mcp.js';
 import { startApp, callTool, fixtureDir, PERSONA } from './helpers.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -180,4 +181,23 @@ test('real architect rules: bounded size', () => {
 test('real knowledge: every topic has a # title, and protocols ask for titles, not ids', () => {
   for (const t of loadKnowledge(ROOT + 'knowledge').topics) assert.notEqual(t.title, t.id, `${t.id} has no # heading`);
   assert.doesNotMatch(real().allText(), /cite the (?:dr\. x )?topic id|topic id on every|\(topic id\)/i);
+});
+
+test('real content: served text never shows topic ids or topic numbers', () => {
+  const k = loadKnowledge(ROOT + 'knowledge');
+  const pb = real();
+  const persona = readFileSync(ROOT + 'persona/persona.md', 'utf8');
+  const served: Record<string, string> = {
+    brief: brief(persona, k, 't', pb, 'architect'),
+    suggest: k.humanize(suggest(persona, pb, 'g', 'architect')),
+    review: k.humanize(review(persona, pb, undefined, 'f', 'architect')),
+    claudify: k.humanize(claudify(persona, pb, 'existing', 'x', undefined, 'architect')),
+    read: read(k, k.topics.map((t) => t.id)),
+  };
+  const nums = [...new Set(k.topics.map((t) => t.id.slice(0, 3)))].join('|');
+  const code = new RegExp(`\\b\\d{3}_[a-z]|(?<![\\w.$%/-])(?:${nums})(?![\\w%/])`);
+  for (const [name, text] of Object.entries(served)) {
+    const m = code.exec(text);
+    assert.equal(m, null, `${name} shows "${m?.[0]}" near: ${m ? text.slice(Math.max(0, m.index - 60), m.index + 20) : ''}`);
+  }
 });

@@ -4,7 +4,7 @@ You carry this protocol out with your own tools. Dr. X never reads or writes the
 
 ## Rules
 - Follow the phases in order. Phases 1 to 3 touch no files.
-- Before applying a decision step, read its topic with `dr_x_read` (use the full topic id). Read only the topics of steps that apply to this project. Name the principle (topic title) behind every decision.
+- Before applying a decision step, read its topic with `dr_x_read` (by the name given). Read only the topics of steps that apply to this project. Name the principle (topic title) behind every decision.
 - If the knowledge base has nothing on a point, say so. Never invent a preference.
 - Anything not confirmed by the user or a file is "unverified".
 - Ask all missing questions in one batch, not one by one.

@@ -5,7 +5,7 @@ You carry this protocol out with your own tools. Dr. X never reads or writes the
 ## Rules
 - Phases 1 to 3 are read-only. Do not edit, move, create or delete anything.
 - Every check ends in one status: PASS, FAIL, N/A or UNVERIFIED. Never mark PASS without evidence (a file path with line, or command output). A check you cannot confirm is UNVERIFIED, not PASS.
-- Read the topic named at the top of each checklist with `dr_x_read` (full topic id) before judging its checks. Name the principle (topic title) on every FAIL.
+- Read the topics named at the top of each checklist with `dr_x_read` before judging its checks. Name the principle (topic title) on every FAIL.
 - If the knowledge base has nothing on a point, say so. Never invent a rule.
 - Do not judge the project against rules it does not need: mark checks N/A with a reason.
 
@@ -24,7 +24,7 @@ Read: `101_task-definition`.
 4. Ask for the risk level if it is not evident: cost of failure (low, medium, high) from `206_project-guardrails`. It sets severity below.
 
 ## Phase 2: Run the checklists
-The checklists follow this protocol, one per area. Each row: id, what to inspect, passes when, topic number. Work through each row and record status plus evidence. In the tables, a three-digit number such as 204 means the topic id that starts with it, listed in that checklist's Read line.
+The checklists follow this protocol, one per area. Each row: id, what to inspect, passes when, topic. Work through each row and record status plus evidence.
 
 ## Phase 3: Report
 Present exactly:
