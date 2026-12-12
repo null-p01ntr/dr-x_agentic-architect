@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { createApp } from '../src/http.js';
 import { loadKnowledge } from '../src/knowledge.js';
+import { loadPlaybooks, type Playbooks } from '../src/playbooks.js';
 import type { Config } from '../src/config.js';
 
 export const TOKEN = 'T'.repeat(40);
@@ -20,10 +21,14 @@ export function fixtureDir(files: Record<string, string> = {}): string {
   return dir;
 }
 
-export async function startApp(files: Record<string, string> = {}, over: Partial<Config> = {}) {
+export async function startApp(
+  files: Record<string, string> = {},
+  over: Partial<Config> = {},
+  playbooks: Playbooks = loadPlaybooks(),
+) {
   const dir = fixtureDir(files);
-  const cfg: Config = { token: TOKEN, port: 0, bind: '127.0.0.1', knowledgeDir: dir, personaFile: '', rateLimitPerMin: 1000, trustProxy: false, ...over };
-  const app = createApp(cfg, PERSONA, loadKnowledge(dir));
+  const cfg: Config = { token: TOKEN, port: 0, bind: '127.0.0.1', knowledgeDir: dir, personaFile: '', playbooksDir: '', rateLimitPerMin: 1000, trustProxy: false, ...over };
+  const app = createApp(cfg, PERSONA, loadKnowledge(dir), playbooks);
   await new Promise<void>((r) => app.server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
   return { base, url: `${base}/mcp/${TOKEN}`, close: app.close };

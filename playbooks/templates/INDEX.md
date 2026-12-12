@@ -1,0 +1,6 @@
+- [adr](adr.md) - architecture decision record, one per decision, in docs/decisions/
+- [claude-md](claude-md.md) - CLAUDE.md skeleton (configuration, under 150 lines)
+- [command](command.md) - .claude/commands/ slash command for a recurring job
+- [agent](agent.md) - .claude/agents/ subagent for a job needing its own context
+- [settings-json](settings-json.md) - .claude/settings.json shared permissions
+- [hook](hook.md) - hook entry for .claude/settings.json (runs code, needs approval)

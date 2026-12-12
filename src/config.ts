@@ -6,6 +6,7 @@ export interface Config {
   bind: string;
   knowledgeDir: string;
   personaFile: string;
+  playbooksDir: string;
   rateLimitPerMin: number;
   trustProxy: boolean;
 }
@@ -29,6 +30,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     bind: env.DRX_BIND || '127.0.0.1',
     knowledgeDir: env.DRX_KNOWLEDGE_DIR || ROOT + 'knowledge',
     personaFile: env.DRX_PERSONA_FILE || ROOT + 'persona/persona.md',
+    playbooksDir: env.DRX_PLAYBOOKS_DIR || ROOT + 'playbooks',
     rateLimitPerMin,
     trustProxy: env.DRX_TRUST_PROXY === '1',
   };

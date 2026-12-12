@@ -4,6 +4,7 @@ import { createMcpHandler } from '@modelcontextprotocol/server';
 import type { Config } from './config.js';
 import type { Knowledge } from './knowledge.js';
 import { buildServer } from './mcp.js';
+import { loadPlaybooks, type Playbooks } from './playbooks.js';
 
 const MAX_BODY = 256 * 1024;
 const PREFIX = '/mcp/';
@@ -24,8 +25,13 @@ class RateLimiter {
 
 const digest = (s: string) => createHash('sha256').update(s).digest();
 
-export function createApp(cfg: Config, persona: string, knowledge: Knowledge): { server: Server; close: () => Promise<void> } {
-  const handler = createMcpHandler(() => buildServer(persona, knowledge));
+export function createApp(
+  cfg: Config,
+  persona: string,
+  knowledge: Knowledge,
+  playbooks: Playbooks = loadPlaybooks(),
+): { server: Server; close: () => Promise<void> } {
+  const handler = createMcpHandler(() => buildServer(persona, knowledge, playbooks));
   const tokenDigest = digest(cfg.token);
   const perClient = new RateLimiter(cfg.rateLimitPerMin);
   const global = new RateLimiter(cfg.rateLimitPerMin * 5);

@@ -1,6 +1,7 @@
 import { loadConfig } from './config.js';
 import { loadKnowledge } from './knowledge.js';
 import { loadPersona } from './mcp.js';
+import { loadPlaybooks } from './playbooks.js';
 import { createApp } from './http.js';
 
 let cfg;
@@ -13,11 +14,16 @@ try {
 
 const persona = loadPersona(cfg.personaFile);
 const knowledge = loadKnowledge(cfg.knowledgeDir);
-const app = createApp(cfg, persona, knowledge);
+const playbooks = loadPlaybooks(cfg.playbooksDir);
+const app = createApp(cfg, persona, knowledge, playbooks);
 
 app.server.listen(cfg.port, cfg.bind, () => {
   // Never log the token or the full MCP URL.
-  console.log(`dr-x listening on ${cfg.bind}:${cfg.port} (${knowledge.topics.length} knowledge topics loaded)`);
+  const pbCount = [playbooks.suggest, playbooks.review, playbooks.claudify].filter(Boolean).length;
+  console.log(
+    `dr-x listening on ${cfg.bind}:${cfg.port} (${knowledge.topics.length} knowledge topics, ` +
+      `${pbCount}/3 playbooks, ${playbooks.templates.topics.length} templates loaded)`,
+  );
 });
 
 for (const sig of ['SIGINT', 'SIGTERM'] as const) {

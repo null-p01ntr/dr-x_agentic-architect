@@ -10,7 +10,7 @@ test('initialize and list tools/prompts (empty KB)', async () => {
     assert.equal(init.json.result.serverInfo.name, 'dr-x');
     const tools = await rpc(s.url, 'tools/list');
     const names = tools.json.result.tools.map((t: any) => t.name).sort();
-    assert.deepEqual(names, ['dr_x_brief', 'dr_x_read']);
+    assert.deepEqual(names, ['dr_x_brief', 'dr_x_claudify', 'dr_x_read', 'dr_x_review', 'dr_x_suggest']);
     const brief = tools.json.result.tools.find((t: any) => t.name === 'dr_x_brief');
     for (const kw of ['dr x', 'dr. x', 'architect advisor', 'plan with dr x', 'BEFORE']) assert.ok(brief.description.includes(kw), kw);
     const prompts = await rpc(s.url, 'prompts/list');
