@@ -10,7 +10,7 @@ Date: YYYY-MM-DD
 <The problem and constraints. Facts only. Mark anything not confirmed as "unverified".>
 
 ## Decision
-<What was decided, in one or two sentences. Cite the Dr. X topic id that drove it, e.g. 102_agentic-or-workflow.>
+<What was decided, in one or two sentences. Name the Dr. X principle that drove it by its title, e.g. "Agentic or workflow approach".>
 
 ## Consequences
 <What gets easier or harder. Effect on cost, time and quality. Risks accepted. Alternatives rejected and why.>

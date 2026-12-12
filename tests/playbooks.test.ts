@@ -165,6 +165,7 @@ test('real playbooks: token size stays bounded', () => {
 test('real persona: rules, not an identity to adopt', () => {
   const p = readFileSync(ROOT + 'persona/persona.md', 'utf8');
   assert.doesNotMatch(p, /^You are\b/m);
+  assert.doesNotMatch(p, /cite the topic id|with topic ids/i);
   assert.match(p, /^# Response template/m);
 });
 
@@ -174,4 +175,9 @@ test('real knowledge: no authoring comments left in topics', () => {
 
 test('real architect rules: bounded size', () => {
   assert.ok(Math.ceil(real().architect!.length / 4) < 900, 'architect');
+});
+
+test('real knowledge: every topic has a # title, and protocols ask for titles, not ids', () => {
+  for (const t of loadKnowledge(ROOT + 'knowledge').topics) assert.notEqual(t.title, t.id, `${t.id} has no # heading`);
+  assert.doesNotMatch(real().allText(), /cite the (?:dr\. x )?topic id|topic id on every|\(topic id\)/i);
 });

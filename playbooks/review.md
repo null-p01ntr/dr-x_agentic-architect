@@ -5,7 +5,7 @@ You carry this protocol out with your own tools. Dr. X never reads or writes the
 ## Rules
 - Phases 1 to 3 are read-only. Do not edit, move, create or delete anything.
 - Every check ends in one status: PASS, FAIL, N/A or UNVERIFIED. Never mark PASS without evidence (a file path with line, or command output). A check you cannot confirm is UNVERIFIED, not PASS.
-- Read the topic named at the top of each checklist with `dr_x_read` (full topic id) before judging its checks. Cite the topic id on every FAIL.
+- Read the topic named at the top of each checklist with `dr_x_read` (full topic id) before judging its checks. Name the principle (topic title) on every FAIL.
 - If the knowledge base has nothing on a point, say so. Never invent a rule.
 - Do not judge the project against rules it does not need: mark checks N/A with a reason.
 
@@ -30,7 +30,7 @@ The checklists follow this protocol, one per area. Each row: id, what to inspect
 Present exactly:
 1. **State**: mode, stack, commands (confirmed or unverified), risk level.
 2. **Summary**: counts of PASS, FAIL, N/A, UNVERIFIED per area.
-3. **Findings**, most severe first. For each: id, status, evidence, why it matters (topic id), the fix, and the breakage risk of the fix.
+3. **Findings**, most severe first. For each: check id with what it checks in a few words, status, evidence, why it matters (principle), the fix, and the breakage risk of the fix.
    - High: safety or security failures on a medium or high risk system, secrets in the repo, an agent with no caps or approvals.
    - Medium: missing measurement, tests or monitoring; wrong run mode or tier without evidence.
    - Low: layout, documentation and convention gaps.

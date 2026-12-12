@@ -4,7 +4,7 @@ You carry this protocol out with your own tools. Dr. X never reads or writes the
 
 ## Rules
 - Follow the phases in order. Phases 1 to 3 touch no files.
-- Before applying a decision step, read its topic with `dr_x_read` (use the full topic id). Read only the topics of steps that apply to this project. Cite the topic id next to every decision.
+- Before applying a decision step, read its topic with `dr_x_read` (use the full topic id). Read only the topics of steps that apply to this project. Name the principle (topic title) behind every decision.
 - If the knowledge base has nothing on a point, say so. Never invent a preference.
 - Anything not confirmed by the user or a file is "unverified".
 - Ask all missing questions in one batch, not one by one.
@@ -49,7 +49,7 @@ Where decisions conflict (for example quality against cost), apply the order in 
 Read: `205_folder-organization`, and the CLAUDE.md rules in `203_model-tuning`.
 Present the plan in exactly this format:
 1. **Task**: mode (new), the SMART sentence, unverified items.
-2. **Decisions**: table with columns id, decision, topic id, why, revisit when.
+2. **Decisions**: table with columns id, decision, principle, why, revisit when.
 3. **Target structure**: every folder and file with the reason it exists. Standard layout of the chosen language or framework for source and tests, plus the Claude Code layout (`CLAUDE.md`, `.claude/`, `docs/`). Only parts that will have content.
 4. **Files to create**: `CLAUDE.md`, one ADR per decision, `.claude/` files that have a real job, `.gitignore` entry. No empty placeholders.
 5. **Risks** and **Open questions**.

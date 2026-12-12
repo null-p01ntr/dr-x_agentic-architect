@@ -77,12 +77,19 @@ function frame(persona: string, task: string | undefined, label: string, ...body
   return parts.join('\n\n');
 }
 
-export function suggest(persona: string, pb: Playbooks, goal?: string, caller?: Caller): string {
+export function suggest(persona: string, pb: Playbooks, goal?: string, caller?: Caller, titles = ''): string {
   if (!pb.suggest) return notInstalled('suggest');
-  return frame(persona, goal, 'What the user wants to build', pb.suggest, callerRules(pb, caller));
+  return frame(persona, goal, 'What the user wants to build', pb.suggest, titles, callerRules(pb, caller));
 }
 
-export function review(persona: string, pb: Playbooks, areas?: ReviewArea[], focus?: string, caller?: Caller): string {
+export function review(
+  persona: string,
+  pb: Playbooks,
+  areas?: ReviewArea[],
+  focus?: string,
+  caller?: Caller,
+  titles = '',
+): string {
   if (!pb.review) return notInstalled('review');
   const wanted = areas && areas.length ? REVIEW_AREAS.filter((a) => areas.includes(a)) : [...REVIEW_AREAS];
   const lists = wanted.map((a) => pb.reviewAreas[a] ?? `## Checklist: ${a}\n${notInstalled(`review/${a}`)}`);
@@ -90,7 +97,7 @@ export function review(persona: string, pb: Playbooks, areas?: ReviewArea[], foc
   const scope = skipped.length
     ? `## Scope\nChecklists included: ${wanted.join(', ')}. Not included (say so in the report): ${skipped.join(', ')}.`
     : '';
-  return frame(persona, focus, 'Review focus from the user', pb.review, scope, ...lists, callerRules(pb, caller));
+  return frame(persona, focus, 'Review focus from the user', pb.review, scope, ...lists, titles, callerRules(pb, caller));
 }
 
 export function claudify(
@@ -100,6 +107,7 @@ export function claudify(
   findings?: string,
   templateIds?: string[],
   caller?: Caller,
+  titles = '',
 ): string {
   if (templateIds && templateIds.length) return renderTemplates(pb, templateIds);
   if (!pb.claudify) return notInstalled('claudify');
@@ -113,6 +121,7 @@ export function claudify(
     `## Mode\n${mode}`,
     pb.claudify,
     idx,
+    titles,
     callerRules(pb, caller),
   );
 }

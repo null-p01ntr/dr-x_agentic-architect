@@ -22,7 +22,7 @@ that reads whole topics pays for the same text again.
 One message per task, with these lines and nothing else:
 - **Task**: one sentence, with what must be true when it is done.
 - **Scope**: the files or folders it may change. Everything else is off limits.
-- **Rules**: the recorded rules that apply, one line each, with the topic id. Do not paste whole topics.
+- **Rules**: the recorded rules that apply, one line each, with the title of its principle. Do not paste whole topics.
 - **Verify**: the command or check that proves the task is done.
 - **Ask first**: the approval actions above and any change outside the scope. The worker stops and asks you.
 

@@ -4,6 +4,8 @@ import { join, relative, sep } from 'node:path';
 export interface Topic {
   id: string;
   file: string; // posix-style path relative to the knowledge dir
+  /** Human-readable name from the file's first `# ` heading (falls back to the id). Shown to users instead of the id. */
+  title: string;
   summary?: string;
   content: string;
 }
@@ -28,7 +30,9 @@ export function loadKnowledge(dir: string): Knowledge {
   for (const f of files) {
     const base = f.toLowerCase();
     if (base === 'readme.md' || base === 'index.md') continue; // root placeholder / index are not topics
-    topics.push({ id: f.replace(/\.md$/i, ''), file: f, content: readFileSync(join(dir, f), 'utf8') });
+    const content = readFileSync(join(dir, f), 'utf8');
+    const id = f.replace(/\.md$/i, '');
+    topics.push({ id, file: f, title: /^#\s+(.+?)\s*$/m.exec(content)?.[1] ?? id, content });
   }
   const byId = new Map<string, Topic>();
   const byFile = new Map<string, Topic>();
@@ -62,7 +66,7 @@ export function loadKnowledge(dir: string): Knowledge {
     isEmpty: () => topics.length === 0,
     renderIndex: () => {
       if (indexText && indexText.trim()) return indexText.trim();
-      return topics.map((t) => `- [${t.id}](${t.file})${t.summary ? ' - ' + t.summary : ''}`).join('\n');
+      return topics.map((t) => `- \`${t.id}\`: ${t.title}${t.summary ? ' - ' + t.summary : ''}`).join('\n');
     },
   };
 }
@@ -82,6 +86,15 @@ function walk(root: string, dir: string): string[] {
     }
   }
   return out.sort();
+}
+
+/** The id -> title list used to name principles to the user. Empty when there is no knowledge. */
+export function principleTitles(k: Knowledge): string {
+  if (k.isEmpty()) return '';
+  return (
+    '## Principle titles\nName a principle to the user by its title. Ids are only for dr_x_read.\n\n' +
+    k.topics.map((t) => `- \`${t.id}\`: ${t.title}`).join('\n')
+  );
 }
 
 export function validTopicList(k: Knowledge): string {

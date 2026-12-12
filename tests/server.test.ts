@@ -59,6 +59,22 @@ test('INDEX.md takes priority and aliases resolve', async () => {
   } finally { await s.close(); }
 });
 
+test('titles: index, read header and project tools name topics by their # heading', async () => {
+  const { loadPlaybooks } = await import('../src/playbooks.js');
+  const { fixtureDir } = await import('./helpers.js');
+  const pb = loadPlaybooks(fixtureDir({ 'suggest.md': 'SUGGEST PROTOCOL' }));
+  const s = await startApp({ '203_model-tuning.md': '# Model tuning\n\nBODY' }, {}, pb);
+  try {
+    const b = await callTool(s.url, 'dr_x_brief', { task: 't' });
+    assert.match(b, /`203_model-tuning`: Model tuning/);
+    assert.match(b, /use its title, never the id/);
+    const r = await callTool(s.url, 'dr_x_read', { topics: ['203_model-tuning'] });
+    assert.match(r, /^# Topic: Model tuning \(id: 203_model-tuning\)\n\nBODY/);
+    const sg = await callTool(s.url, 'dr_x_suggest', { goal: 'g' });
+    assert.match(sg, /## Principle titles[\s\S]*`203_model-tuning`: Model tuning/);
+  } finally { await s.close(); }
+});
+
 test('path traversal style topics are just unknown', async () => {
   const s = await startApp({ 'a.md': 'A' });
   try {

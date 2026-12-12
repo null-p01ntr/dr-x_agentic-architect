@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 import type { Knowledge } from './knowledge.js';
-import { validTopicList } from './knowledge.js';
+import { principleTitles, validTopicList } from './knowledge.js';
 import { CALLERS, REVIEW_AREAS, callerRules, claudify, loadPlaybooks, review, suggest, type Caller, type Playbooks } from './playbooks.js';
 
 export const EMPTY_NOTICE =
@@ -48,7 +48,7 @@ export function brief(persona: string, k: Knowledge, task?: string, pb?: Playboo
   parts.push(
     k.isEmpty() && !k.indexText?.trim()
       ? `## Knowledge index\n${EMPTY_NOTICE}`
-      : `## Knowledge index\nUse dr_x_read with these topic ids:\n\n${k.renderIndex()}`,
+      : `## Knowledge index\nRead topics with dr_x_read by id. When you name a topic to the user, use its title, never the id.\n\n${k.renderIndex()}`,
   );
   if (pb) parts.push(callerRules(pb, caller));
   return parts.filter(Boolean).join('\n\n');
@@ -64,7 +64,8 @@ export function read(k: Knowledge, topics: string[]): string {
     if (!t) unknown.push(q);
     else if (!seen.has(t)) {
       seen.add(t);
-      found.push(`# Topic: ${t.id}\n\n${t.content.trim()}`);
+      const body = t.content.trim().replace(/^#\s+.+\n+/, (h) => (h.trim() === `# ${t.title}` ? '' : h));
+      found.push(`# Topic: ${t.title === t.id ? t.id : `${t.title} (id: ${t.id})`}\n\n${body}`);
     }
   }
   const out = [...found];
@@ -81,6 +82,7 @@ export function loadPersona(file: string): string {
 export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadPlaybooks()): McpServer {
   const server = new McpServer({ name: 'dr-x', version: '0.3.0' });
   const caller = z.enum(CALLERS).optional().describe(CALLER_DESCRIPTION);
+  const titles = principleTitles(k);
   const text = (s: string) => ({ content: [{ type: 'text' as const, text: s }] });
   const ro = { readOnlyHint: true, idempotentHint: true, destructiveHint: false, openWorldHint: false };
 
@@ -122,7 +124,7 @@ export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadP
       }),
       annotations: ro,
     },
-    async ({ goal, caller }) => text(suggest(persona, pb, goal, caller)),
+    async ({ goal, caller }) => text(suggest(persona, pb, goal, caller, titles)),
   );
 
   server.registerTool(
@@ -141,7 +143,7 @@ export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadP
       }),
       annotations: ro,
     },
-    async ({ focus, areas, caller }) => text(review(persona, pb, areas, focus, caller)),
+    async ({ focus, areas, caller }) => text(review(persona, pb, areas, focus, caller, titles)),
   );
 
   server.registerTool(
@@ -157,7 +159,7 @@ export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadP
       }),
       annotations: ro,
     },
-    async ({ mode, findings, templates, caller }) => text(claudify(persona, pb, mode, findings, templates, caller)),
+    async ({ mode, findings, templates, caller }) => text(claudify(persona, pb, mode, findings, templates, caller, titles)),
   );
 
   server.registerPrompt(
