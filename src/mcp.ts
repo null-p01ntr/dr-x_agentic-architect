@@ -4,6 +4,7 @@ import * as z from 'zod/v4';
 import type { Knowledge } from './knowledge.js';
 import { validTopicList } from './knowledge.js';
 import { CALLERS, REVIEW_AREAS, callerRules, claudify, loadPlaybooks, review, suggest, type Caller, type Playbooks } from './playbooks.js';
+import { ICON_DATA_URI } from './icon.js';
 
 export const EMPTY_NOTICE =
   'The Dr. X knowledge base is EMPTY. No architecture decisions, guardrails or preferences are recorded yet. ' +
@@ -80,7 +81,11 @@ export function loadPersona(file: string): string {
 }
 
 export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadPlaybooks()): McpServer {
-  const server = new McpServer({ name: 'dr-x', version: '0.3.0' });
+  const server = new McpServer({
+    name: 'dr-x',
+    version: '0.3.0',
+    icons: [{ src: ICON_DATA_URI, mimeType: 'image/png', sizes: ['128x128'] }],
+  });
   const caller = z.enum(CALLERS).optional().describe(CALLER_DESCRIPTION);
   const text = (s: string) => ({ content: [{ type: 'text' as const, text: s }] });
   const ro = { readOnlyHint: true, idempotentHint: true, destructiveHint: false, openWorldHint: false };

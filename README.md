@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/drx_logo.png" alt="Dr. X" width="240"></p>
+
 # Dr. X: architect-advisor MCP server
 
 Read-only remote MCP server (Streamable HTTP) that gives Claude clients the owner's agentic-AI
