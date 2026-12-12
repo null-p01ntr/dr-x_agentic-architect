@@ -50,4 +50,6 @@ Keep a changelog line per attempt (date, change, results by surface) in this fil
 - Whether Opus follows the template when `persona.md` is long; keep it short and imperative.
 
 ## Changelog
-- (empty)
+- 2026-12-12: `BRIEF_DESCRIPTION` rewritten as a plain contract for current models (no "CALL THIS FIRST"/caps, added
+  "once per task" and a not-for line; trigger phrases kept). Persona states rules instead of "You are Dr. X". Not yet
+  re-tested on any surface: run the test matrix after deployment.

@@ -11,11 +11,13 @@ The knowledge base (`knowledge/`) starts empty; you write it.
 - `dr_x_review(focus?, areas?)`: EXISTING project. Returns evidence-based checklists (`dev-setup`, `design`, `safety`, `operations`; 50+ checks, each tied to a topic) and a report format. Read-only until the user approves fixes.
 - `dr_x_claudify(mode, findings?, templates?)`: sets up `CLAUDE.md`, ADRs (`docs/decisions/`), `.claude/` commands, agents, settings and hooks, `.gitignore`. `existing` merges and never overwrites; `new` follows an approved `dr_x_suggest` plan. `templates: [ids]` fetches only those templates.
 
+Optional `caller` on brief/suggest/review/claudify: `"user"` (default; a person's own session, unchanged) or `"architect"` (an agent that delegates to worker agents; adds `playbooks/architect.md`: questions and approvals relayed to the user, compact handoffs and reports, progress kept visible). **Recommended for multi-agent use: an architect agent on Claude Opus 5.5 at `high` effort; see `docs/ARCHITECT.md`.**
+
 The server still makes no model calls and writes nothing. The three project tools return instructions (`playbooks/`); the connected Claude session does the work under the user's permissions. A test fails if any `knowledge/` topic is not referenced by a playbook, or a playbook cites a topic that does not exist. Not yet decided in the knowledge base, so Claudify creates none: agent/project memory files.
 
 ## Layout
 `knowledge/` markdown (see its README) | `persona/persona.md` persona + template | `playbooks/` tool protocols, review checklists, file templates | `src/` server |
-`deploy/` templates | `tests/` | `docs/verification.md` connector/SDK findings | `DEPLOY.md` Raspberry Pi move | `docs/TUNING.md`
+`deploy/` templates | `tests/` | `docs/ARCHITECT.md` architect-agent setup | `docs/verification.md` connector/SDK findings | `DEPLOY.md` Raspberry Pi move | `docs/TUNING.md`
 
 ## Run locally
     npm install && npm run build
