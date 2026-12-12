@@ -2,11 +2,6 @@
 
 Status: FINAL
 
-<!-- Questions this file should answer:
-- Tool granularity, descriptions, permissions, idempotency, error contracts.
-- Cap on number of tools; when to build a tool vs put it in the prompt.
--->
-
 ## Applies when
 Defining tools for the project itself (functions the model can call), and defining slash commands, subagents, hooks or scripts for Claude Code development, in a new or existing project.
 

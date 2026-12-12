@@ -2,11 +2,6 @@
 
 Status: FINAL
 
-<!-- Questions this file should answer:
-- How to prove a change or upgrade did not break the project.
-- What the final report must contain.
--->
-
 ## Applies when
 - After creating a project or after any restructure or configuration change to an existing one, before declaring it done.
 - Before switching to a new model version or a new prompt.

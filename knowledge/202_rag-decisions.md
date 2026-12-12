@@ -2,11 +2,6 @@
 
 Status: FINAL
 
-<!-- Questions this file should answer:
-- RAG vs long context vs fine-tuning.
-- Chunking, retrieval, evaluation; when NOT to use RAG.
--->
-
 ## Applies when
 The task needs to search a knowledge base too large or too fast-changing to put in the prompt. Also when the user asks for RAG compatibility in the current project.
 

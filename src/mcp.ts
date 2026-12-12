@@ -3,33 +3,38 @@ import { McpServer } from '@modelcontextprotocol/server';
 import * as z from 'zod/v4';
 import type { Knowledge } from './knowledge.js';
 import { validTopicList } from './knowledge.js';
-import { REVIEW_AREAS, claudify, loadPlaybooks, review, suggest, type Playbooks } from './playbooks.js';
+import { CALLERS, REVIEW_AREAS, callerRules, claudify, loadPlaybooks, review, suggest, type Caller, type Playbooks } from './playbooks.js';
 
 export const EMPTY_NOTICE =
   'The Dr. X knowledge base is EMPTY. No architecture decisions, guardrails or preferences are recorded yet. ' +
   'Say so plainly and do not invent or assume any preferences.';
 
 export const BRIEF_DESCRIPTION =
-  'Dr. X, the user\'s architect advisor for agentic-AI systems. CALL THIS FIRST, BEFORE answering any planning, ' +
-  'architecture or design question, and whenever the user says "dr x", "dr. x", "architect advisor", "plan it with dr x" ' +
-  'or "plan with dr x". Returns Dr. X\'s persona, the mandatory response template and the index of the user\'s ' +
-  'recorded decisions and preferences. Follow the template in your answer; then use dr_x_read for relevant topics.';
+  'Dr. X, the user\'s architect advisor for agentic-AI systems. Returns Dr. X\'s rules, the answer format and the index ' +
+  'of the user\'s recorded architecture decisions and preferences. Use it before answering a planning, architecture or ' +
+  'design question about an agentic-AI system, and when the user says "dr x", "dr. x", "architect advisor", ' +
+  '"plan it with dr x" or "plan with dr x". Call it once per task, then read the relevant topics with dr_x_read. ' +
+  'Not for general coding questions. For a whole new project use dr_x_suggest, for an existing codebase dr_x_review.';
 
 export const READ_DESCRIPTION =
-  'Read the user\'s recorded Dr. X knowledge (architecture decisions, guardrails, tuning preferences, monitoring-tool ' +
-  'notes) by topic id, as listed in the index returned by dr_x_brief. Call dr_x_brief first. Unknown topics return the ' +
-  'list of valid ones.';
+  'Read the user\'s recorded Dr. X knowledge (architecture decisions, guardrails, tuning, testing and monitoring rules) ' +
+  'by topic id. Ids come from the dr_x_brief index or from the protocol of dr_x_suggest, dr_x_review or dr_x_claudify. ' +
+  'Up to 20 topics per call; ask for several at once. Unknown ids return the list of valid ones.';
+
+export const CALLER_DESCRIPTION =
+  'Who is calling. "user" (default): a person\'s own session. "architect": an agent that delegates work to worker ' +
+  'agents; adds rules for relaying questions and approvals to the user and for compact worker handoffs and reports.';
 
 export const SUGGEST_DESCRIPTION =
-  'Dr. X for a NEW project: call when the user wants to create, start or build something from scratch, or says "dr x suggest". ' +
+  'Dr. X for a new project: use it when the user wants to create, start or build something from scratch, or says "dr x suggest". ' +
   'Returns the protocol you carry out yourself: requirements questions, ordered architecture decisions, plan format, ' +
-  'approval gate, build and verify steps. Includes the persona rules, so dr_x_brief is not needed first. ' +
+  'approval gate, build and verify steps. Includes the Dr. X rules, so dr_x_brief is not needed first. ' +
   'Dr. X never touches files. Not for existing codebases (use dr_x_review).';
 
 export const REVIEW_DESCRIPTION =
-  'Dr. X for an EXISTING project: call when the user asks to review, audit, check, fix, optimize, extend or upgrade a codebase, ' +
+  'Dr. X for an existing project: use it when the user asks to review, audit, check, fix, optimize, extend or upgrade a codebase, ' +
   'or says "dr x review". Returns the evidence-based checklists and report format you run against the repo. ' +
-  'Analysis is read-only; fixes start only after the user says "approved". Includes the persona rules. ' +
+  'Analysis is read-only; fixes start only after the user says "approved". Includes the Dr. X rules. ' +
   'Optional areas limit the checklists. Not for new projects (use dr_x_suggest).';
 
 export const CLAUDIFY_DESCRIPTION =
@@ -37,7 +42,7 @@ export const CLAUDIFY_DESCRIPTION =
   'settings and hooks, .gitignore. mode "existing" retrofits a repo without overwriting; mode "new" is used by dr_x_suggest ' +
   'after approval. Returns steps for you to apply. Pass templates (ids from the first call) to fetch only those templates.';
 
-export function brief(persona: string, k: Knowledge, task?: string): string {
+export function brief(persona: string, k: Knowledge, task?: string, pb?: Playbooks, caller?: Caller): string {
   const parts: string[] = [persona.trim()];
   if (task && task.trim()) parts.push(`## Task from the user\n${task.trim()}`);
   parts.push(
@@ -45,7 +50,8 @@ export function brief(persona: string, k: Knowledge, task?: string): string {
       ? `## Knowledge index\n${EMPTY_NOTICE}`
       : `## Knowledge index\nUse dr_x_read with these topic ids:\n\n${k.renderIndex()}`,
   );
-  return parts.join('\n\n');
+  if (pb) parts.push(callerRules(pb, caller));
+  return parts.filter(Boolean).join('\n\n');
 }
 
 export function read(k: Knowledge, topics: string[]): string {
@@ -73,7 +79,8 @@ export function loadPersona(file: string): string {
 }
 
 export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadPlaybooks()): McpServer {
-  const server = new McpServer({ name: 'dr-x', version: '0.2.0' });
+  const server = new McpServer({ name: 'dr-x', version: '0.3.0' });
+  const caller = z.enum(CALLERS).optional().describe(CALLER_DESCRIPTION);
   const text = (s: string) => ({ content: [{ type: 'text' as const, text: s }] });
   const ro = { readOnlyHint: true, idempotentHint: true, destructiveHint: false, openWorldHint: false };
 
@@ -84,10 +91,11 @@ export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadP
       description: BRIEF_DESCRIPTION,
       inputSchema: z.object({
         task: z.string().max(4000).describe('What the user wants planned or decided, in their words.'),
+        caller,
       }),
       annotations: ro,
     },
-    async ({ task }) => text(brief(persona, k, task)),
+    async ({ task, caller }) => text(brief(persona, k, task, pb, caller)),
   );
 
   server.registerTool(
@@ -110,10 +118,11 @@ export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadP
       description: SUGGEST_DESCRIPTION,
       inputSchema: z.object({
         goal: z.string().max(4000).describe('What the user wants to build, in their words.'),
+        caller,
       }),
       annotations: ro,
     },
-    async ({ goal }) => text(suggest(persona, pb, goal)),
+    async ({ goal, caller }) => text(suggest(persona, pb, goal, caller)),
   );
 
   server.registerTool(
@@ -128,10 +137,11 @@ export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadP
           .max(REVIEW_AREAS.length)
           .optional()
           .describe('Checklists to include. Default: all. dev-setup always applies; the rest are for projects that call a model at runtime.'),
+        caller,
       }),
       annotations: ro,
     },
-    async ({ focus, areas }) => text(review(persona, pb, areas, focus)),
+    async ({ focus, areas, caller }) => text(review(persona, pb, areas, focus, caller)),
   );
 
   server.registerTool(
@@ -143,10 +153,11 @@ export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadP
         mode: z.enum(['existing', 'new']).describe('existing: retrofit a repo without overwriting. new: scaffold after the dr_x_suggest plan is approved.'),
         findings: z.string().max(4000).optional().describe('Failing DEV-* check ids and evidence from dr_x_review, if any.'),
         templates: z.array(z.string().max(100)).max(10).optional().describe('Template ids to fetch (instead of the steps).'),
+        caller,
       }),
       annotations: ro,
     },
-    async ({ mode, findings, templates }) => text(claudify(persona, pb, mode, findings, templates)),
+    async ({ mode, findings, templates, caller }) => text(claudify(persona, pb, mode, findings, templates, caller)),
   );
 
   server.registerPrompt(
@@ -157,7 +168,7 @@ export function buildServer(persona: string, k: Knowledge, pb: Playbooks = loadP
       argsSchema: z.object({ task: z.string().optional().describe('What to plan') }),
     },
     ({ task }) => ({
-      messages: [{ role: 'user' as const, content: { type: 'text' as const, text: brief(persona, k, task) } }],
+      messages: [{ role: 'user' as const, content: { type: 'text' as const, text: brief(persona, k, task, pb) } }],
     }),
   );
 

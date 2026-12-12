@@ -2,12 +2,6 @@
 
 Status: FINAL
 
-<!-- Questions this file should answer:
-- Default tier per task class.
-- When to escalate or downgrade; is there an eval gate before switching?
-- Verify before relying on: current model names, prices, limits.
--->
-
 ## Applies when
 During the analysis step of a task, for a new project or the optimization of an existing one. The tier is chosen from the task's complexity, resource limits and performance needs. Understand the user's goals and the project's needs first.
 

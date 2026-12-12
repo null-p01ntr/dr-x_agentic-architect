@@ -2,11 +2,6 @@
 
 Status: FINAL
 
-<!-- Questions this file should answer:
-- Target folder structure for an agentic-development repo and why each folder exists.
-- What may be moved or renamed, and what must not break.
--->
-
 ## Applies when
 Creating the structure of a new project, or restructuring an existing one, for agentic development with Claude Code.
 

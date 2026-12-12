@@ -2,11 +2,6 @@
 
 Status: FINAL
 
-<!-- Questions this file should answer:
-- What to log (tokens, latency, tool calls, outcomes), sampling, alerts.
-- Quality drift detection and feedback into evals.
--->
-
 ## Applies when
 Any LLM-based system that runs for real users or real jobs (field names such as `stop_reason` are Claude's; other providers call them finish reason or similar). Monitoring is part of the design, not an add-on. Plan it before launch.
 

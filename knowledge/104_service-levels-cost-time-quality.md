@@ -2,11 +2,6 @@
 
 Status: FINAL
 
-<!-- Questions this file should answer:
-- Named service levels (e.g. interactive vs batch) with targets for cost (tokens), latency and quality.
-- Which dimension wins when they conflict?
--->
-
 ## Applies when
 Analyzing the user's preferences for cost, time and quality trade-offs. These preferences are used in model selection, performance analysis and production monitoring.
 

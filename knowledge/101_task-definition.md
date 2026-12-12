@@ -2,12 +2,6 @@
 
 Status: FINAL
 
-<!-- Questions this file should answer:
-- How do you decompose a request?
-- What makes a task well-defined (inputs, outputs, success criteria, cost of failure)?
-- What must be clarified before any design starts?
--->
-
 ## Applies when
 The first step of every task, before designing or changing anything. The task may create a new project or work on an existing one, so classify the project mode first.
 

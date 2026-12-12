@@ -2,11 +2,6 @@
 
 Status: FINAL
 
-<!-- Questions this file should answer:
-- Which guardrail types exist (prompt, programmatic, refusal) and when each is required.
-- How to handle untrusted input, injection and least privilege.
--->
-
 ## Applies when
 Making any change to the project, or analyzing it for safety, security and privacy. This file covers what the system is allowed to take in, put out and do. Access, tokens and data handling are in `301_security-and-authentication`.
 

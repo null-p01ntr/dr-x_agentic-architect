@@ -2,11 +2,6 @@
 
 Status: FINAL
 
-<!-- Questions this file should answer:
-- How to improve cost, time, quality and reliability of a live system without breaking it.
-- Which levers exist, in what order, and when to re-optimize.
--->
-
 ## Applies when
 The system is live and monitoring (302) shows cost, time, quality or reliability off target. Also on a schedule, and when a new model, a price change or a traffic change happens.
 

@@ -2,11 +2,6 @@
 
 Status: FINAL
 
-<!-- Questions this file should answer:
-- Escalation order: prompting, few-shot, fine-tuning.
-- See also docs/TUNING.md.
--->
-
 ## Applies when
 - Writing `CLAUDE.md` for a new project, or revising it in an existing one (development setup).
 - Tuning how the project's own model behaves: the prompt, examples, effort, tier.

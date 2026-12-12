@@ -2,11 +2,6 @@
 
 Status: FINAL
 
-<!-- Questions this file should answer:
-- Criteria for a fixed pipeline vs an autonomous loop (determinism, known step count, error tolerance).
-- What is the default, and what justifies deviating?
--->
-
 ## Applies when
 Creating a new project or changing an existing one, once the project mode is known (see `101_task-definition`).
 

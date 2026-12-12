@@ -5,6 +5,8 @@ import { loadKnowledge, validTopicList, type Knowledge } from './knowledge.js';
 export const REVIEW_AREAS = ['dev-setup', 'design', 'safety', 'operations'] as const;
 export type ReviewArea = (typeof REVIEW_AREAS)[number];
 export type ClaudifyMode = 'existing' | 'new';
+export const CALLERS = ['user', 'architect'] as const;
+export type Caller = (typeof CALLERS)[number];
 
 const MAX_FILE_BYTES = 1_000_000;
 
@@ -14,6 +16,8 @@ export interface Playbooks {
   review?: string;
   reviewAreas: Partial<Record<ReviewArea, string>>;
   claudify?: string;
+  /** Extra rules appended when the caller is an architect agent that delegates to worker agents. */
+  architect?: string;
   /** File templates (ADR, CLAUDE.md, ...), addressable by id like knowledge topics. */
   templates: Knowledge;
   /** Every playbook and template text joined; used by tests to check coverage. */
@@ -38,13 +42,14 @@ export function loadPlaybooks(dir?: string): Playbooks {
     pb.suggest = readIf(dir, 'suggest.md');
     pb.review = readIf(dir, 'review.md');
     pb.claudify = readIf(dir, 'claudify.md');
+    pb.architect = readIf(dir, 'architect.md');
     for (const a of REVIEW_AREAS) {
       const t = readIf(dir, `review/${a}.md`);
       if (t !== undefined) reviewAreas[a] = t;
     }
   }
   pb.allText = () =>
-    [pb.suggest, pb.review, pb.claudify, ...Object.values(reviewAreas), ...templates.topics.map((t) => t.content)]
+    [pb.suggest, pb.review, pb.claudify, pb.architect, ...Object.values(reviewAreas), ...templates.topics.map((t) => t.content)]
       .filter((s): s is string => typeof s === 'string')
       .join('\n');
   return pb;
@@ -59,6 +64,12 @@ export function personaRules(persona: string): string {
 const notInstalled = (name: string) =>
   `The Dr. X "${name}" playbook is not installed on this server. Say so plainly and do not improvise the protocol.`;
 
+/** The architect-caller rules, or nothing for a person's own session. */
+export function callerRules(pb: Playbooks, caller: Caller = 'user'): string {
+  if (caller !== 'architect') return '';
+  return pb.architect ?? notInstalled('architect');
+}
+
 function frame(persona: string, task: string | undefined, label: string, ...body: string[]): string {
   const parts = [personaRules(persona)];
   if (task && task.trim()) parts.push(`## ${label}\n${task.trim()}`);
@@ -66,12 +77,12 @@ function frame(persona: string, task: string | undefined, label: string, ...body
   return parts.join('\n\n');
 }
 
-export function suggest(persona: string, pb: Playbooks, goal?: string): string {
+export function suggest(persona: string, pb: Playbooks, goal?: string, caller?: Caller): string {
   if (!pb.suggest) return notInstalled('suggest');
-  return frame(persona, goal, 'What the user wants to build', pb.suggest);
+  return frame(persona, goal, 'What the user wants to build', pb.suggest, callerRules(pb, caller));
 }
 
-export function review(persona: string, pb: Playbooks, areas?: ReviewArea[], focus?: string): string {
+export function review(persona: string, pb: Playbooks, areas?: ReviewArea[], focus?: string, caller?: Caller): string {
   if (!pb.review) return notInstalled('review');
   const wanted = areas && areas.length ? REVIEW_AREAS.filter((a) => areas.includes(a)) : [...REVIEW_AREAS];
   const lists = wanted.map((a) => pb.reviewAreas[a] ?? `## Checklist: ${a}\n${notInstalled(`review/${a}`)}`);
@@ -79,7 +90,7 @@ export function review(persona: string, pb: Playbooks, areas?: ReviewArea[], foc
   const scope = skipped.length
     ? `## Scope\nChecklists included: ${wanted.join(', ')}. Not included (say so in the report): ${skipped.join(', ')}.`
     : '';
-  return frame(persona, focus, 'Review focus from the user', pb.review, scope, ...lists);
+  return frame(persona, focus, 'Review focus from the user', pb.review, scope, ...lists, callerRules(pb, caller));
 }
 
 export function claudify(
@@ -88,6 +99,7 @@ export function claudify(
   mode: ClaudifyMode,
   findings?: string,
   templateIds?: string[],
+  caller?: Caller,
 ): string {
   if (templateIds && templateIds.length) return renderTemplates(pb, templateIds);
   if (!pb.claudify) return notInstalled('claudify');
@@ -101,6 +113,7 @@ export function claudify(
     `## Mode\n${mode}`,
     pb.claudify,
     idx,
+    callerRules(pb, caller),
   );
 }
 

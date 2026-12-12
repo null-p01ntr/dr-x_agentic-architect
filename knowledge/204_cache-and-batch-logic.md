@@ -2,12 +2,6 @@
 
 Status: FINAL
 
-<!-- Questions this file should answer:
-- Prompt caching (stable prefix, TTL), response/semantic caching, what is safe to cache, invalidation.
-- Which workloads qualify for batch; cost trade-off; failure and retry handling.
-- Verify before relying on: current TTLs and discounts.
--->
-
 ## Applies when
 Making any changes on the project and/or analyzing the project on the cost and time aspects.
 

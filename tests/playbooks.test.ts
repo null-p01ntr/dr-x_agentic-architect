@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { loadKnowledge } from '../src/knowledge.js';
 import { loadPlaybooks, personaRules, REVIEW_AREAS } from '../src/playbooks.js';
 import { startApp, callTool, fixtureDir, PERSONA } from './helpers.js';
@@ -15,6 +16,7 @@ function fixturePlaybooks() {
     'review/dev-setup.md': 'CHECK DEV',
     'review/safety.md': 'CHECK SAFETY',
     'claudify.md': 'CLAUDIFY PROTOCOL',
+    'architect.md': 'ARCHITECT RULES',
     'templates/INDEX.md': '- [adr](adr.md) - decision record\n',
     'templates/adr.md': 'ADR BODY',
   });
@@ -90,6 +92,31 @@ test('invalid inputs are rejected', async () => {
   } finally { await s.close(); }
 });
 
+test('caller: architect rules only when the caller is an architect', async () => {
+  const s = await startApp({ 'a.md': 'A' }, {}, fixturePlaybooks());
+  try {
+    for (const [name, args] of [
+      ['dr_x_brief', { task: 't' }],
+      ['dr_x_suggest', { goal: 'g' }],
+      ['dr_x_review', {}],
+      ['dr_x_claudify', { mode: 'existing' }],
+    ] as const) {
+      assert.doesNotMatch(await callTool(s.url, name, args), /ARCHITECT RULES/, `${name} default`);
+      assert.doesNotMatch(await callTool(s.url, name, { ...args, caller: 'user' }), /ARCHITECT RULES/, `${name} user`);
+      assert.match(await callTool(s.url, name, { ...args, caller: 'architect' }), /ARCHITECT RULES/, `${name} architect`);
+    }
+    const tpl = await callTool(s.url, 'dr_x_claudify', { mode: 'new', templates: ['adr'], caller: 'architect' });
+    assert.doesNotMatch(tpl, /ARCHITECT RULES/);
+  } finally { await s.close(); }
+});
+
+test('caller: architect without architect.md says it is not installed', async () => {
+  const s = await startApp();
+  try {
+    assert.match(await callTool(s.url, 'dr_x_brief', { task: 't', caller: 'architect' }), /"architect" playbook is not installed/);
+  } finally { await s.close(); }
+});
+
 // --- Checks against the real repo content ---
 
 const ID = /\b\d{3}_[a-z0-9]+(?:-[a-z0-9]+)*\b/g;
@@ -111,7 +138,7 @@ test('real playbooks: every referenced topic id exists (no typos)', () => {
 
 test('real playbooks: all four review areas and all templates are installed', () => {
   const pb = real();
-  assert.ok(pb.suggest && pb.review && pb.claudify);
+  assert.ok(pb.suggest && pb.review && pb.claudify && pb.architect);
   for (const a of REVIEW_AREAS) assert.ok(pb.reviewAreas[a], a);
   assert.deepEqual(pb.templates.topics.map((t) => t.id).sort(), ['adr', 'agent', 'claude-md', 'command', 'hook', 'settings-json']);
 });
@@ -133,4 +160,18 @@ test('real playbooks: token size stays bounded', () => {
   assert.ok(approx(pb.claudify!) < 2500, 'claudify');
   const reviewAll = approx(pb.review! + Object.values(pb.reviewAreas).join(''));
   assert.ok(reviewAll < 7000, `review ${reviewAll}`);
+});
+
+test('real persona: rules, not an identity to adopt', () => {
+  const p = readFileSync(ROOT + 'persona/persona.md', 'utf8');
+  assert.doesNotMatch(p, /^You are\b/m);
+  assert.match(p, /^# Response template/m);
+});
+
+test('real knowledge: no authoring comments left in topics', () => {
+  for (const t of loadKnowledge(ROOT + 'knowledge').topics) assert.doesNotMatch(t.content, /<!--/, t.id);
+});
+
+test('real architect rules: bounded size', () => {
+  assert.ok(Math.ceil(real().architect!.length / 4) < 900, 'architect');
 });

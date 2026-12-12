@@ -2,11 +2,6 @@
 
 Status: FINAL
 
-<!-- Questions this file should answer:
-- Prompt injection, least privilege, human approval gates, PII/data handling, logging rules.
-- Who authenticates to what (user-agent, agent-tool, service-service); token scope and lifetime; OAuth vs static tokens.
--->
-
 ## Applies when
 Configuring permissions, authentication and hooks in a new or existing project, deciding what is committed to the repo, or handling user data. Input and output guardrails, injection defense and execution limits are in `206_project-guardrails`.
 

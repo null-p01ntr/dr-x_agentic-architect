@@ -12,7 +12,12 @@ test('initialize and list tools/prompts (empty KB)', async () => {
     const names = tools.json.result.tools.map((t: any) => t.name).sort();
     assert.deepEqual(names, ['dr_x_brief', 'dr_x_claudify', 'dr_x_read', 'dr_x_review', 'dr_x_suggest']);
     const brief = tools.json.result.tools.find((t: any) => t.name === 'dr_x_brief');
-    for (const kw of ['dr x', 'dr. x', 'architect advisor', 'plan with dr x', 'BEFORE']) assert.ok(brief.description.includes(kw), kw);
+    for (const kw of ['dr x', 'dr. x', 'architect advisor', 'plan with dr x', 'once per task']) assert.ok(brief.description.includes(kw), kw);
+    assert.doesNotMatch(brief.description, /CALL THIS|MUST/);
+    for (const t of tools.json.result.tools.filter((t: any) => t.name !== 'dr_x_read')) {
+      assert.deepEqual(t.inputSchema.properties.caller.enum, ['user', 'architect'], t.name);
+      assert.ok(!(t.inputSchema.required ?? []).includes('caller'), t.name);
+    }
     const prompts = await rpc(s.url, 'prompts/list');
     assert.deepEqual(prompts.json.result.prompts.map((p: any) => p.name), ['dr_x_brief']);
   } finally { await s.close(); }
