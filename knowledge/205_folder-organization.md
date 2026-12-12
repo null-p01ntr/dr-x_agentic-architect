@@ -1,6 +1,6 @@
 # Folder organization
 
-Status: DRAFT (partially written; seeded from the repo-optimization prompt)
+Status: FINAL
 
 <!-- Questions this file should answer:
 - Target folder structure for an agentic-development repo and why each folder exists.
@@ -27,7 +27,7 @@ Creating the structure of a new project, or restructuring an existing one, for a
 Existing project: move or rename a file only if imports and references still resolve afterwards. Otherwise leave it and tell the user.
 
 ## Detailed explanation
-
+The layout keeps three things apart: instructions for Claude (`CLAUDE.md`, `.claude/`), long reference material (`docs/`), and the project's own code. `CLAUDE.md` stays short and links to `docs/`. A folder exists only when it holds real content, so the plan lists a reason for each one.
 
 ## Anti-patterns
 - Empty placeholder files or folders.
@@ -39,4 +39,4 @@ Existing project: move or rename a file only if imports and references still res
 - Shared vs local settings: `301_security-and-authentication`.
 
 ## Open questions / not yet decided
-Not decided yet: folder conventions per language or framework when creating a new project.
+None. For a new project, follow the standard layout of the chosen language or framework for source code and tests. Add the Claude Code layout above on top. Do not invent a custom layout.

@@ -1,6 +1,6 @@
 # Model tuning
 
-Status: DRAFT (partially written; seeded from the repo-optimization prompt)
+Status: FINAL
 
 <!-- Questions this file should answer:
 - Escalation order: prompting, few-shot, fine-tuning.
@@ -8,9 +8,12 @@ Status: DRAFT (partially written; seeded from the repo-optimization prompt)
 -->
 
 ## Applies when
-Writing `CLAUDE.md` for a new project, or revising it in an existing one.
+- Writing `CLAUDE.md` for a new project, or revising it in an existing one (development setup).
+- Tuning how the project's own model behaves: the prompt, examples, effort, tier.
 
 ## Principles / rules
+
+### `CLAUDE.md` (development setup)
 - Write `CLAUDE.md` as configuration, not documentation.
 - Keep it under 150 lines. Anything longer moves to `docs/` and is referenced.
 - Reference detail with `@docs/...` paths. Never copy the content in.
@@ -18,8 +21,32 @@ Writing `CLAUDE.md` for a new project, or revising it in an existing one.
 - New project: write it once the commands exist and have been verified.
 - Existing project: read the current file first and show the diff before overwriting (see `205_folder-organization`).
 
+### Escalation order for the project's model
+Change one step at a time. Test after each (see `303_upgrade-testing`). Move to the next step only when the current one fails to reach the goal.
+1. Zero-shot prompting: the task definition and clear rules, no examples. Lowest cost. Always start here for a new project.
+2. Few-shot prompting: add a few input and output examples. A couple of happy-path examples are enough. Add complex but possible cases if needed.
+3. Reasoning guidance: examples that show how to break the task into steps, and a higher reasoning effort. Use it while debugging, redesigning or auditing.
+4. Effort tuning: adjust the effort or reasoning level, based on the user's cost and time needs (see `104_service-levels-cost-time-quality`).
+5. Model tier: move to a higher tier only if effort tuning does not meet the expectation (see `103_model-tier-selection`).
+6. Fine-tuning: the last step. Use it for consistent behavior, style or format at high volume, when prompting cannot get there. Do not use it to add knowledge. Use RAG for that (see `202_rag-decisions`).
+
+### Choosing the starting point (new project)
+- Start cheap, upgrade if needed: for high-volume simple tasks (tagging, classification, extraction, summarization), start on a lower tier and raise effort or tier based on eval results.
+- Start capable, optimize to the goal: for ambiguous or high-risk tasks, start on a higher tier to secure quality, then lower effort or tier while the eval holds.
+
+### Existing project
+- Understand the current situation and the user's goals. Find how the model, tier and effort changed over time in docs, change logs or version control. If there is no record, ask the user.
+
+### Routing
+- For multi-task projects, use different tiers or settings for different tasks, based on each task's metrics and needs.
+
 ## Decision criteria
-If a line would be equally true for any project, remove it.
+- The model can do the task but is inconsistent: improve definitions and examples (steps 1-3).
+- The model seems unable: tune effort first, then the tier (steps 4-5).
+- You need lower token use for cost or time: shorten the prompt, drop low-value examples, use caching (see `204_cache-and-batch-logic`).
+- Add an example only if it fixes a failure seen in the eval. Remove examples that no longer help.
+- Move up a step only with eval evidence. Move down a step when the eval shows no loss.
+- For `CLAUDE.md`: if a line would be equally true for any project, remove it.
 
 ## Detailed explanation
 `CLAUDE.md` contents:
@@ -29,12 +56,22 @@ If a line would be equally true for any project, remove it.
 - Project-specific rules and "don't" list.
 - File references for anything that needs detail.
 
+Runtime prompts for the project's model are separate from `CLAUDE.md`. They are part of the application, are versioned, and are tested with the eval. Newer models often need less step-by-step guidance. Re-test old examples and instructions when the model changes.
+
 ## Anti-patterns
-- Generic best-practice text.
+- Generic best-practice text in `CLAUDE.md`.
 - Pasting long documents into `CLAUDE.md`.
+- Staying on zero-shot while the model is still inconsistent.
+- Going straight to few-shot without testing zero-shot.
+- Bloating the prompt with unneeded, low-probability examples.
+- Fine-tuning to add facts.
+- Changing the tier before trying prompting and effort.
+- Tier-selection mistakes: see `103_model-tier-selection`.
 
 ## Interactions
-- Layout and `docs/`: `205_folder-organization`. Command verification: `303_upgrade-testing`.
+- Layout and `docs/`: `205_folder-organization`. Command verification and evals: `303_upgrade-testing`.
+- Tiers: `103_model-tier-selection`. Cost and time targets: `104_service-levels-cost-time-quality`.
+- Knowledge vs behavior: `202_rag-decisions`. Post-launch tuning: `304_optimization`.
 
 ## Open questions / not yet decided
-Not decided yet: escalation order for prompting, few-shot and fine-tuning.
+None. (`docs/TUNING.md` is about tuning when the Dr. X server's tool gets called. It is a different topic.)
