@@ -26,13 +26,13 @@ A public instance runs on Cloudflare Workers. It needs no account, token or API 
 
 It is a free-tier, best-effort service with a rate limit and no uptime promise. For anything you depend on, run your own (below).
 
-#### claude.ai (web, desktop, mobile)
+### claude.ai (web, desktop, mobile)
 
 1. Settings > Connectors > Add custom connector (needs a plan that allows custom connectors).
 2. Name: `Dr. X`. URL: the address above. Authentication: none.
 3. In a chat, enable it from the `+` menu, then ask for example: "plan it with Dr. X: a support-ticket triage agent".
 
-#### Claude Code
+### Claude Code
 
     claude mcp add --transport http dr-x https://dr-x-agentic-architect.dogac-seyhan.workers.dev/mcp
     claude mcp list                # dr-x should show as connected
@@ -41,7 +41,7 @@ Connectors added on claude.ai with the same account also appear in Claude Code a
 
 **Any other MCP client** that supports Streamable HTTP: point it at the URL above, no authentication.
 
-#### Check it from a shell
+### Check it from a shell
 
     curl -s -X POST https://dr-x-agentic-architect.dogac-seyhan.workers.dev/mcp \
       -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
@@ -90,7 +90,7 @@ variant has no authentication, anything in your content folders is readable by a
 ## Configuration (Node server, environment only)
 
 | Var | Default | Meaning |
-|---|---|---|
+| --- | --- | --- |
 | `DRX_TOKEN` | required unless `DRX_OPEN=1`, >=32 chars, `[A-Za-z0-9_-]` | secret path segment; server refuses to start without it |
 | `DRX_OPEN` | unset | `1` = no token: the endpoint is plain `/mcp`, for a public read-only instance. Cannot be combined with `DRX_TOKEN`. |
 | `DRX_PORT` | 8787 | listen port |
