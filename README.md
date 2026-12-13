@@ -7,6 +7,7 @@ guardrails and preferences, plus protocols for planning, reviewing and setting u
 no API keys, no writes. The knowledge base (`knowledge/`) is plain markdown you can read, edit or replace.
 
 ## Tools
+
 - `dr_x_brief(task)`: persona + response template + knowledge index (or an "empty" notice). Prompt `dr_x_brief` mirrors it.
 - `dr_x_read(topics[])`: returns the requested knowledge files; unknown topics return the valid list.
 - `dr_x_suggest(goal)`: NEW project. Returns a protocol the client agent carries out: requirements, ordered decisions D1-D12, plan format, "approved" gate, build, verify.
@@ -25,12 +26,13 @@ A public instance runs on Cloudflare Workers. It needs no account, token or API 
 
 It is a free-tier, best-effort service with a rate limit and no uptime promise. For anything you depend on, run your own (below).
 
-**claude.ai (web, desktop, mobile)**
+#### claude.ai (web, desktop, mobile)
+
 1. Settings > Connectors > Add custom connector (needs a plan that allows custom connectors).
 2. Name: `Dr. X`. URL: the address above. Authentication: none.
 3. In a chat, enable it from the `+` menu, then ask for example: "plan it with Dr. X: a support-ticket triage agent".
 
-**Claude Code**
+#### Claude Code
 
     claude mcp add --transport http dr-x https://dr-x-agentic-architect.dogac-seyhan.workers.dev/mcp
     claude mcp list                # dr-x should show as connected
@@ -39,7 +41,7 @@ Connectors added on claude.ai with the same account also appear in Claude Code a
 
 **Any other MCP client** that supports Streamable HTTP: point it at the URL above, no authentication.
 
-**Check it from a shell**
+#### Check it from a shell
 
     curl -s -X POST https://dr-x-agentic-architect.dogac-seyhan.workers.dev/mcp \
       -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
@@ -53,6 +55,7 @@ Pick one. Both serve the same tools and the same content from your checkout, so 
 `persona/` and `playbooks/` first.
 
 ### Option A: your own machine or server (Node, with a secret token)
+
 Needs Node.js 20 or newer. Dependencies are pure JavaScript, so any OS or CPU works.
 
     git clone <this repo> && cd dr-x_agentic-architect
@@ -69,6 +72,7 @@ Raspberry Pi with systemd and a Cloudflare Tunnel; `deploy/` has the templates. 
 knowledge files.
 
 ### Option B: your own public Cloudflare Worker (free, no token)
+
 Same setup as the hosted instance above, under your own Cloudflare account. The Worker has no filesystem, so
 `npm run build:worker` inlines `persona/`, `knowledge/` and `playbooks/` into the bundle first.
 
@@ -84,6 +88,7 @@ only a soft brake: use a custom domain with a Cloudflare WAF rate-limit rule if 
 variant has no authentication, anything in your content folders is readable by anyone, so keep private material out.
 
 ## Configuration (Node server, environment only)
+
 | Var | Default | Meaning |
 |---|---|---|
 | `DRX_TOKEN` | required unless `DRX_OPEN=1`, >=32 chars, `[A-Za-z0-9_-]` | secret path segment; server refuses to start without it |
@@ -99,11 +104,13 @@ variant has no authentication, anything in your content folders is readable by a
 The Worker takes no environment variables; its settings live in `wrangler.toml`.
 
 ## Behaviour notes
+
 - Node server, token mode: only `POST /mcp/<token>` is served. Open mode and the Worker: only `POST /mcp`. Wrong path or token: 404. Other methods on the valid path: 405. Rate limit: 429. Body over 256 KB: 413.
 - Stateless: every request builds a fresh server; no sessions, no disk writes. The Node server loads knowledge and persona once at startup (restart to pick up edits); the Worker has them baked in at deploy time.
 - The token is never logged. Treat the full URL as a password.
 
 ## Layout
+
 `knowledge/` markdown (see its README) | `persona/persona.md` persona + template | `playbooks/` tool protocols, review checklists, file templates |
 `src/` server (`http.ts` Node, `worker.ts` + `fetch-app.ts` Worker) | `scripts/` Worker content bundler | `wrangler.toml` Worker config |
 `deploy/` Node/Pi templates | `tests/` | `docs/ARCHITECT.md` architect-agent setup | `docs/verification.md` connector/SDK findings | `DEPLOY.md` Raspberry Pi and Worker deploy | `docs/TUNING.md`
