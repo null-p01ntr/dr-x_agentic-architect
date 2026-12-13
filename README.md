@@ -87,6 +87,37 @@ Or deploy from a shell: `export CLOUDFLARE_API_TOKEN=...` (token template "Edit 
 only a soft brake: use a custom domain with a Cloudflare WAF rate-limit rule if you open it widely. Since this
 variant has no authentication, anything in your content folders is readable by anyone, so keep private material out.
 
+## Recommended power-user setup: Opus 5.5 as the architect, Dr. X as its toolset
+
+Dr. X is built to be the main toolset of one advisor agent. That agent plans, reviews and decides with Dr. X, and
+hands the actual work to cheaper worker agents.
+
+- **Advisor model:** Claude Opus 5.5 (`claude-opus-5-5`) at **`high` effort**, set explicitly. The Opus 5.5 default is
+  `medium`, and the architect's plans and verdicts are what every worker builds on. Try `medium` on your own tasks
+  and keep it only if your results hold; avoid `xhigh` and `max` unless you have measured a gain.
+- **Dr. X connected to the advisor only.** Workers get just the rules that apply, in the handoff, which keeps tokens
+  low. They never approve anything; the user approves plans and risky actions.
+- **Pass `caller: "architect"`** on `dr_x_brief`, `dr_x_suggest`, `dr_x_review` and `dr_x_claudify`. That adds the
+  architect rules: questions and approvals are relayed to you, handoffs and reports stay short and readable.
+- **Workers:** a lower tier or lower effort per task class, for example Sonnet for coding. Check current model names
+  and prices first.
+
+**Claude Code:** add Dr. X to the architect's session only (online URL or your own, as above), run that session on
+Opus 5.5 at high effort, and leave Dr. X out of the worker subagents' tool lists. Starting system prompt:
+
+> You are the architect for this project. You plan and decide with the Dr. X tools and delegate implementation to
+> worker agents. Pass `caller: "architect"` to every Dr. X tool that accepts it, and follow the protocol and the
+> architect rules they return. The user approves plans and risky actions; workers report to you.
+
+**Claude API (Messages):** use the MCP connector (beta `mcp-client-2025-11-20`) with `model: "claude-opus-5-5"` and
+`output_config: {effort: "high"}`:
+
+    mcp_servers: [{type: "url", url: "https://dr-x-agentic-architect.dogac-seyhan.workers.dev/mcp", name: "dr-x"}]
+    tools: [{type: "mcp_toolset", mcp_server_name: "dr-x"}]
+
+If you run a token-protected instance, the URL contains the secret: keep it out of logs. The full details and the
+reasoning behind each setting are in [`docs/ARCHITECT.md`](docs/ARCHITECT.md).
+
 ## Configuration (Node server, environment only)
 
 | Var | Default | Meaning |
