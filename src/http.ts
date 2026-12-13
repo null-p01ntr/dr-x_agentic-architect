@@ -5,23 +5,10 @@ import type { Config } from './config.js';
 import type { Knowledge } from './knowledge.js';
 import { buildServer } from './mcp.js';
 import { loadPlaybooks, type Playbooks } from './playbooks.js';
+import { RateLimiter } from './ratelimit.js';
 
 const MAX_BODY = 256 * 1024;
 const PREFIX = '/mcp/';
-
-class RateLimiter {
-  private hits = new Map<string, { n: number; reset: number }>();
-  constructor(private max: number, private windowMs = 60_000) {}
-  allow(key: string, now = Date.now()): boolean {
-    if (this.hits.size > 10_000) for (const [k, v] of this.hits) if (v.reset <= now) this.hits.delete(k);
-    const h = this.hits.get(key);
-    if (!h || h.reset <= now) {
-      this.hits.set(key, { n: 1, reset: now + this.windowMs });
-      return true;
-    }
-    return ++h.n <= this.max;
-  }
-}
 
 const digest = (s: string) => createHash('sha256').update(s).digest();
 

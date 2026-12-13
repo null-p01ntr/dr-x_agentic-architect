@@ -26,13 +26,24 @@ export interface Knowledge {
 const MAX_FILE_BYTES = 1_000_000;
 const ENTRY = /^\s*[-*]\s*\[([^\]]+)\]\(([^)]+)\)\s*(?:[-–—:]\s*(.*))?$/;
 
+/** Reads every .md file under `dir` (recursive, hidden files skipped) into a posix-path -> text map. Empty if `dir` is missing. */
+export function readMarkdownDir(dir: string): Record<string, string> {
+  const files: Record<string, string> = {};
+  if (dir && existsSync(dir)) for (const f of walk(dir, dir)) files[f] = readFileSync(join(dir, f), 'utf8');
+  return files;
+}
+
 export function loadKnowledge(dir: string): Knowledge {
-  const files = existsSync(dir) ? walk(dir, dir) : [];
+  return knowledgeFromFiles(readMarkdownDir(dir));
+}
+
+/** Same as loadKnowledge but from an in-memory map (posix path -> text); used by the Worker, which has no filesystem. */
+export function knowledgeFromFiles(files: Record<string, string>): Knowledge {
   const topics: Topic[] = [];
-  for (const f of files) {
+  for (const f of Object.keys(files).sort()) {
     const base = f.toLowerCase();
     if (base === 'readme.md' || base === 'index.md') continue; // root placeholder / index are not topics
-    const content = readFileSync(join(dir, f), 'utf8');
+    const content = files[f]!;
     const id = f.replace(/\.md$/i, '');
     topics.push({ id, file: f, title: /^#\s+(.+?)\s*$/m.exec(content)?.[1] ?? id, content });
   }
@@ -46,10 +57,8 @@ export function loadKnowledge(dir: string): Knowledge {
   for (const t of topics) if (!byId.has(t.title.toLowerCase())) byId.set(t.title.toLowerCase(), t);
   const humanize = makeHumanizer(topics);
 
-  let indexText: string | undefined;
-  const indexPath = join(dir, 'INDEX.md');
-  if (existsSync(indexPath) && statSync(indexPath).size <= MAX_FILE_BYTES) {
-    indexText = readFileSync(indexPath, 'utf8');
+  const indexText: string | undefined = files['INDEX.md'];
+  if (indexText !== undefined) {
     for (const line of indexText.split(/\r?\n/)) {
       const m = ENTRY.exec(line);
       if (!m) continue;

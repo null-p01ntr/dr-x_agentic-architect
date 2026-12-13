@@ -1,6 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
-import { loadKnowledge, validTopicList, type Knowledge } from './knowledge.js';
+import { knowledgeFromFiles, readMarkdownDir, validTopicList, type Knowledge } from './knowledge.js';
 
 export const REVIEW_AREAS = ['dev-setup', 'design', 'safety', 'operations'] as const;
 export type ReviewArea = (typeof REVIEW_AREAS)[number];
@@ -8,7 +6,6 @@ export type ClaudifyMode = 'existing' | 'new';
 export const CALLERS = ['user', 'architect'] as const;
 export type Caller = (typeof CALLERS)[number];
 
-const MAX_FILE_BYTES = 1_000_000;
 
 /** Protocol texts the connected agent carries out. Plain markdown, loaded once at startup, read-only. */
 export interface Playbooks {
@@ -24,29 +21,29 @@ export interface Playbooks {
   allText(): string;
 }
 
-function readIf(dir: string, file: string): string | undefined {
-  const p = join(dir, file);
-  return existsSync(p) && statSync(p).size <= MAX_FILE_BYTES ? readFileSync(p, 'utf8') : undefined;
-}
-
 /** `dir` undefined (or missing) gives an empty set: tools then say the playbook is not installed. */
 export function loadPlaybooks(dir?: string): Playbooks {
-  const templates = loadKnowledge(dir ? join(dir, 'templates') : '');
+  return playbooksFromFiles(readMarkdownDir(dir ?? ''));
+}
+
+/** Same as loadPlaybooks but from an in-memory map (posix path relative to the playbooks dir -> text); used by the Worker. */
+export function playbooksFromFiles(files: Record<string, string>): Playbooks {
+  const tpl: Record<string, string> = {};
+  for (const [k, v] of Object.entries(files)) if (k.startsWith('templates/')) tpl[k.slice('templates/'.length)] = v;
+  const templates = knowledgeFromFiles(tpl);
   const reviewAreas: Partial<Record<ReviewArea, string>> = {};
   const pb: Playbooks = {
     reviewAreas,
     templates,
     allText: () => '',
   };
-  if (dir) {
-    pb.suggest = readIf(dir, 'suggest.md');
-    pb.review = readIf(dir, 'review.md');
-    pb.claudify = readIf(dir, 'claudify.md');
-    pb.architect = readIf(dir, 'architect.md');
-    for (const a of REVIEW_AREAS) {
-      const t = readIf(dir, `review/${a}.md`);
-      if (t !== undefined) reviewAreas[a] = t;
-    }
+  pb.suggest = files['suggest.md'];
+  pb.review = files['review.md'];
+  pb.claudify = files['claudify.md'];
+  pb.architect = files['architect.md'];
+  for (const a of REVIEW_AREAS) {
+    const t = files[`review/${a}.md`];
+    if (t !== undefined) reviewAreas[a] = t;
   }
   pb.allText = () =>
     [pb.suggest, pb.review, pb.claudify, pb.architect, ...Object.values(reviewAreas), ...templates.topics.map((t) => t.content)]

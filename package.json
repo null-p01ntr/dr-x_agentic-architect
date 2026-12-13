@@ -4,11 +4,16 @@
   "private": true,
   "description": "Dr. X: read-only architect-advisor MCP server (Streamable HTTP)",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node dist/src/main.js",
-    "test": "npm run build && node --test \"dist/tests/*.test.js\""
+    "test": "npm run build && node --test \"dist/tests/*.test.js\"",
+    "build:worker": "node scripts/bundle-content.mjs",
+    "dev:worker": "node scripts/bundle-content.mjs && npx wrangler dev",
+    "deploy:worker": "npx wrangler deploy"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",

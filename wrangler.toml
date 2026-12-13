@@ -1,0 +1,9 @@
+name = "dr-x"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+# Inline persona/, knowledge/ and playbooks/ before bundling (a Worker has no filesystem).
+[build]
+command = "node scripts/bundle-content.mjs"

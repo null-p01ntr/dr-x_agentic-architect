@@ -62,3 +62,17 @@ with the same account, check `claude mcp list` shows it (tool names look like `m
 - Update knowledge: edit markdown, commit, `git pull` on the Pi, `sudo systemctl restart dr-x`.
 - Rotate token: new value in `.env`, restart, update the connector URL.
 - Logs contain no token or URL: only method-less startup lines and errors.
+
+## Alternative: public instance on Cloudflare Workers (free, no auth)
+The Node server above is the token-protected, self-hosted path. For an open read-only instance, the same code runs as a
+Worker (`src/worker.ts`, config in `wrangler.toml`). It serves only `POST /mcp` with no token; persona, knowledge and
+playbooks are inlined at build time by `scripts/bundle-content.mjs`.
+
+- **From the dashboard:** Workers & Pages > Create > import the Git repo. Build command empty (wrangler's `[build]`
+  step bundles the content), deploy command `npx wrangler deploy`.
+- **From a shell:** `export CLOUDFLARE_API_TOKEN=...` (template "Edit Cloudflare Workers"), then `npm run deploy:worker`.
+- **Local try-out:** `npm run dev:worker`.
+- **Connector URL:** `https://dr-x.<your-subdomain>.workers.dev/mcp`, no auth.
+
+The in-Worker rate limit is per isolate, so it is only a soft brake; use a custom domain with a Cloudflare WAF rate-limit
+rule if you open it widely.
