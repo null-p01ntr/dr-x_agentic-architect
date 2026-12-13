@@ -31,7 +31,8 @@ The server still makes no model calls and writes nothing. The three project tool
 ## Configuration (environment only)
 | Var | Default | Meaning |
 |---|---|---|
-| `DRX_TOKEN` | required, >=32 chars, `[A-Za-z0-9_-]` | secret path segment; server refuses to start without it |
+| `DRX_TOKEN` | required unless `DRX_OPEN=1`, >=32 chars, `[A-Za-z0-9_-]` | secret path segment; server refuses to start without it |
+| `DRX_OPEN` | unset | `1` = no token: the endpoint is plain `/mcp`, for a public read-only instance. Cannot be combined with `DRX_TOKEN`. |
 | `DRX_PORT` | 8787 | listen port |
 | `DRX_BIND` | 127.0.0.1 | bind address |
 | `DRX_KNOWLEDGE_DIR` | `<repo>/knowledge` | markdown root |

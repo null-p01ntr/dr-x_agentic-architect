@@ -21,3 +21,17 @@ test('defaults: loopback bind, port 8787', () => {
 test('validates port', () => {
   assert.throws(() => loadConfig({ DRX_TOKEN: 'a'.repeat(32), DRX_PORT: 'abc' }), /DRX_PORT/);
 });
+
+test('DRX_OPEN=1 allows running without a token', () => {
+  const c = loadConfig({ DRX_OPEN: '1' });
+  assert.equal(c.token, null);
+});
+
+test('open mode must be explicit: no token and no DRX_OPEN still refuses', () => {
+  assert.throws(() => loadConfig({}), /DRX_OPEN=1/);
+  assert.throws(() => loadConfig({ DRX_OPEN: '0' }), /DRX_TOKEN/);
+});
+
+test('DRX_OPEN=1 together with a token is refused (ambiguous)', () => {
+  assert.throws(() => loadConfig({ DRX_OPEN: '1', DRX_TOKEN: 'a'.repeat(32) }), /both set/);
+});

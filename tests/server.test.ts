@@ -119,3 +119,26 @@ test('oversized body rejected', async () => {
     assert.equal(r.status, 413);
   } finally { await s.close(); }
 });
+
+test('open mode: /mcp works without a token, other paths 404, non-POST 405', async () => {
+  const s = await startApp({}, { token: null });
+  try {
+    const r = await rpc(s.base + '/mcp', 'initialize', INIT);
+    assert.equal(r.status, 200);
+    for (const p of ['/', '/mcp/', '/mcp/' + TOKEN, '/nope']) {
+      assert.equal((await fetch(s.base + p, { method: 'POST' })).status, 404, p);
+    }
+    assert.equal((await fetch(s.base + '/mcp', { method: 'GET' })).status, 405);
+  } finally {
+    await s.close();
+  }
+});
+
+test('token mode still rejects the bare /mcp path', async () => {
+  const s = await startApp();
+  try {
+    assert.equal((await fetch(s.base + '/mcp', { method: 'POST' })).status, 404);
+  } finally {
+    await s.close();
+  }
+});

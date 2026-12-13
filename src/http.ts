@@ -32,7 +32,7 @@ export function createApp(
   playbooks: Playbooks = loadPlaybooks(),
 ): { server: Server; close: () => Promise<void> } {
   const handler = createMcpHandler(() => buildServer(persona, knowledge, playbooks));
-  const tokenDigest = digest(cfg.token);
+  const tokenDigest = cfg.token === null ? null : digest(cfg.token);
   const perClient = new RateLimiter(cfg.rateLimitPerMin);
   const global = new RateLimiter(cfg.rateLimitPerMin * 5);
 
@@ -46,10 +46,15 @@ export function createApp(
       const client = (cfg.trustProxy && header(req, 'cf-connecting-ip')) || req.socket.remoteAddress || 'unknown';
       if (!global.allow('*') || !perClient.allow(client)) return send(res, 429, 'Too Many Requests', { 'retry-after': '60' });
 
-      // Path gate first: anything but the exact secret path is a plain 404 (never reveals the path shape).
+      // Path gate first: anything but the exact endpoint is a plain 404 (never reveals the path shape).
+      // Token mode: /mcp/<token>. Open mode (DRX_OPEN=1): plain /mcp.
       const path = (req.url ?? '').split('?')[0]!;
-      const supplied = path.startsWith(PREFIX) ? path.slice(PREFIX.length) : '';
-      if (!timingSafeEqual(digest(supplied), tokenDigest) || supplied === '') return send(res, 404, 'Not Found');
+      if (tokenDigest === null) {
+        if (path !== '/mcp') return send(res, 404, 'Not Found');
+      } else {
+        const supplied = path.startsWith(PREFIX) ? path.slice(PREFIX.length) : '';
+        if (!timingSafeEqual(digest(supplied), tokenDigest) || supplied === '') return send(res, 404, 'Not Found');
+      }
 
       if (req.method !== 'POST') return send(res, 405, 'Method Not Allowed', { allow: 'POST' });
 
